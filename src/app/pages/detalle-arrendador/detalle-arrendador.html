@@ -1,0 +1,277 @@
+<div class="detalle-container">
+  <div class="detalle-inner">
+  <!-- Loading State -->
+  <div *ngIf="cargandoPerfil" class="loading-container">
+    <div class="spinner"></div>
+    <p>Cargando perfil del arrendador...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !cargandoPerfil" class="error-container">
+    <div class="error-message">
+      <h3> Error</h3>
+      <p>{{ errorMessage }}</p>
+      <button (click)="volver()" class="btn-volver">Volver a la lista</button>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div *ngIf="!cargandoPerfil && !errorMessage && arrendador" class="perfil-detalle">
+    <!-- Header con botón volver -->
+    <div class="header-detalle">
+      <button (click)="volver()" class="btn-volver">
+        <i class="fas fa-arrow-left"></i> Volver a Arrendadores
+      </button>
+      <h1>Perfil de Arrendador</h1>
+    </div>
+
+    <!-- Card Principal -->
+    <div class="card-detalle">
+      <!-- Sección de perfil con foto -->
+      <div class="profile-section">
+        <div class="profile-photo-container">
+          <img 
+            [src]="arrendador.foto_principal || 'assets/Circulo.png'" 
+            alt="Foto de perfil" 
+            class="profile-img"
+          >
+          <div *ngIf="arrendador.perfil_arrendador?.verificado" class="verificado-badge" title="Verificado">
+            ✓ Verificado
+          </div>
+        </div>
+
+        <div class="profile-info">
+          <h2>{{ arrendador.nombre }} {{ arrendador.apellido }}</h2>
+          <div class="basic-info">
+            <span class="edad">{{ arrendador.edad }} años</span>
+            <span *ngIf="arrendador.ocupacion" class="ocupacion"> • {{ arrendador.ocupacion }}</span>
+          </div>
+          
+          <div class="tipo-arrendador" *ngIf="arrendador.perfil_arrendador?.tipo_arrendador">
+            <span class="tipo-label">{{ getTipoArrendadorLabel(arrendador.perfil_arrendador?.tipo_arrendador) }}</span>
+          </div>
+          
+          <div class="rating" *ngIf="getPromedioCalificacion() > 0">
+            <span *ngFor="let star of getStars(getPromedioCalificacion())" 
+                  class="star" 
+                  [class.empty]="!star.full">
+            </span>
+            <span class="rating-text">{{ getPromedioCalificacion() }}</span>
+          </div>
+          <div *ngIf="getPromedioCalificacion() === 0" class="sin-rating">
+            Sin calificaciones aún
+          </div>
+        </div>
+      </div>
+
+      <!-- Información Detallada -->
+      <div class="info-sections">
+        <!-- Información Básica -->
+        <div class="info-section">
+          <h3><i class="fas fa-info-circle"></i> Información Básica</h3>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="arrendador.email">
+              <span class="label">Email:</span>
+              <span class="value">{{ arrendador.email }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.telefono">
+              <span class="label">Teléfono:</span>
+              <span class="value">{{ arrendador.telefono }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador?.propiedades_activas">
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador?.tiempo_respuesta_promedio">
+              <span class="label">Tiempo de Respuesta:</span>
+              <span class="value">{{ arrendador.perfil_arrendador?.tiempo_respuesta_promedio }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferencias de Inquilinos -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador">
+          <h3><i class="fas fa-users"></i> Preferencias de Inquilinos</h3>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.preferencia_genero">
+              <span class="label">Preferencia de Género:</span>
+              <span class="value">{{ getPreferenciaGeneroLabel(arrendador.perfil_arrendador.preferencia_genero) }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Rango de Edad Preferido:</span>
+              <span class="value">{{ formatRangoEdad(arrendador.perfil_arrendador.edad_minima_inquilino, arrendador.perfil_arrendador.edad_maxima_inquilino) }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.nivel_involvement">
+              <span class="label">Nivel de Involucramiento:</span>
+              <span class="value">{{ getNivelInvolvementLabel(arrendador.perfil_arrendador.nivel_involvement) }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.flexible_en_reglas">
+              <span class="label">Flexibilidad en Reglas:</span>
+              <span class="value">{{ getFlexibilidadLabel(arrendador.perfil_arrendador.flexible_en_reglas) }}</span>
+            </div>
+          </div>
+
+          <!-- Tags de políticas -->
+          <div class="tags-section">
+            <span *ngIf="arrendador.perfil_arrendador.permite_mascotas" class="tag pets">Permite mascotas</span>
+            <span *ngIf="!arrendador.perfil_arrendador.permite_mascotas && arrendador.perfil_arrendador.permite_mascotas !== undefined" class="tag no-pets">No permite mascotas</span>
+            <span *ngIf="arrendador.perfil_arrendador.permite_fumadores" class="tag smoking">Permite fumadores</span>
+            <span *ngIf="!arrendador.perfil_arrendador.permite_fumadores && arrendador.perfil_arrendador.permite_fumadores !== undefined" class="tag no-smoking">No permite fumadores</span>
+            <span *ngIf="arrendador.perfil_arrendador.permite_visitas" class="tag visits">Permite visitas</span>
+            <span *ngIf="!arrendador.perfil_arrendador.permite_visitas && arrendador.perfil_arrendador.permite_visitas !== undefined" class="tag no-visits">No permite visitas</span>
+            <span *ngIf="arrendador.perfil_arrendador.permite_parejas" class="tag couples">Permite parejas</span>
+            <span *ngIf="!arrendador.perfil_arrendador.permite_parejas && arrendador.perfil_arrendador.permite_parejas !== undefined" class="tag no-couples">No permite parejas</span>
+          </div>
+        </div>
+
+        <!-- Servicios Incluidos -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador">
+          <h3><i class="fas fa-home"></i> Servicios y Comodidades</h3>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.horario_silencio">
+              <span class="label">Horario de Silencio:</span>
+              <span class="value">{{ arrendador.perfil_arrendador.horario_silencio }}</span>
+            </div>
+          </div>
+
+          <!-- Tags de servicios -->
+          <div class="tags-section">
+            <span *ngIf="arrendador.perfil_arrendador.internet_incluido" class="tag internet">Internet incluido</span>
+            <span *ngIf="arrendador.perfil_arrendador.limpieza_incluida" class="tag cleaning">Limpieza incluida</span>
+            <span *ngIf="arrendador.perfil_arrendador.servicios_incluidos" class="tag services">Servicios incluidos</span>
+          </div>
+        </div>
+
+        <!-- Estilo de Gestión -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador">
+          <h3><i class="fas fa-cogs"></i> Estilo de Gestión</h3>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.disponibilidad_comunicacion">
+              <span class="label">Disponibilidad de Comunicación:</span>
+              <span class="value">{{ arrendador.perfil_arrendador.disponibilidad_comunicacion }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.estilo_resolucion_conflictos">
+              <span class="label">Estilo de Resolución de Conflictos:</span>
+              <span class="value">{{ getEstiloResolucionLabel(arrendador.perfil_arrendador.estilo_resolucion_conflictos) }}</span>
+            </div>
+            <div class="info-item" *ngIf="arrendador.perfil_arrendador.preferencia_duracion_contrato">
+              <span class="label">Duración de Contrato Preferida:</span>
+              <span class="value">{{ getPreferenciaDuracionLabel(arrendador.perfil_arrendador.preferencia_duracion_contrato) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Expectativas y Valores -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador && (arrendador.perfil_arrendador.expectativas_inquilino || arrendador.perfil_arrendador.valores_importantes || arrendador.perfil_arrendador.dealbreakers_arrendador)">
+          <h3><i class="fas fa-bullseye"></i> Expectativas y Valores</h3>
+          <div class="expectativas-grid">
+            <div class="expectativa-item" *ngIf="arrendador.perfil_arrendador.expectativas_inquilino">
+              <h4>Expectativas del Inquilino</h4>
+              <p>{{ arrendador.perfil_arrendador.expectativas_inquilino }}</p>
+            </div>
+            <div class="expectativa-item" *ngIf="arrendador.perfil_arrendador.valores_importantes">
+              <h4>Valores Importantes</h4>
+              <p>{{ arrendador.perfil_arrendador.valores_importantes }}</p>
+            </div>
+            <div class="expectativa-item" *ngIf="arrendador.perfil_arrendador.dealbreakers_arrendador">
+              <h4>Dealbreakers</h4>
+              <p>{{ arrendador.perfil_arrendador.dealbreakers_arrendador }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Biografía -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador?.biografia">
+          <h3><i class="fas fa-user"></i> Sobre el Arrendador</h3>
+          <p class="biografia">{{ arrendador.perfil_arrendador?.biografia }}</p>
+        </div>
+
+        <!-- Políticas Adicionales -->
+        <div class="info-section" *ngIf="arrendador.perfil_arrendador && (arrendador.perfil_arrendador.politica_deposito || arrendador.perfil_arrendador.politica_mantenimiento)">
+          <h3><i class="fas fa-clipboard-list"></i> Políticas</h3>
+          <div class="politicas-grid">
+            <div class="politica-item" *ngIf="arrendador.perfil_arrendador.politica_deposito">
+              <h4>Política de Depósito</h4>
+              <p>{{ arrendador.perfil_arrendador.politica_deposito }}</p>
+            </div>
+            <div class="politica-item" *ngIf="arrendador.perfil_arrendador.politica_mantenimiento">
+              <h4>Política de Mantenimiento</h4>
+              <p>{{ arrendador.perfil_arrendador.politica_mantenimiento }}</p>
+            </div>
+            <div class="politica-item" *ngIf="arrendador.perfil_arrendador.politica_visitas_inspeccion">
+              <h4>Política de Inspecciones</h4>
+              <p>{{ arrendador.perfil_arrendador.politica_visitas_inspeccion }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Reviews -->
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <button class="btn-reviews" (click)="toggleReviews()">
+          <i class="fas fa-star"></i>
+          {{ mostrarReviews ? ' REVIEWS' : 'VER REVIEWS' }}
+          <span class="review-count">({{ getTotalReviews() }})</span>
+        </button>
+        
+        <div *ngIf="getPromedioCalificacion() > 0" class="promedio-general">
+          <div class="stars">
+            <span *ngFor="let star of getStars(getPromedioCalificacion())" 
+                  class="star" 
+                  [class.empty]="!star.full">
+            </span>
+          </div>
+          <span class="rating-text">{{ getPromedioCalificacion() }}</span>
+        </div>
+      </div>
+
+      <!-- Contenido de Reviews -->
+      <div *ngIf="mostrarReviews" class="reviews-content">
+        <!-- Loading -->
+        <div *ngIf="cargandoReviews" class="reviews-loading">
+          <p>Cargando reviews...</p>
+        </div>
+
+        <!-- Reviews Recibidas -->
+        <div *ngIf="!cargandoReviews" class="reviews-tabs">
+          <div class="reviews-header-actions">
+            <h4>Reviews Recibidas ({{ reviewsRecibidas.length }})</h4>
+            
+            <!-- Botón para escribir review -->
+            <button *ngIf="puedeEscribirReview" 
+                    class="btn-write-review"
+                    (click)="abrirFormularioReview()">
+              <i class="fas fa-star"></i>
+              Escribir Review
+            </button>
+          </div>
+          
+          <div *ngIf="reviewsRecibidas.length === 0" class="no-reviews">
+            <p>Este arrendador aún no tiene reviews</p>
+          </div>
+
+          <!-- Usar el nuevo componente review-card -->
+          <div class="reviews-list">
+            <app-review-card 
+              *ngFor="let review of reviewsRecibidas" 
+              [review]="review"
+              [showProperty]="true"
+              [showReviewer]="true"
+              [compact]="false">
+            </app-review-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de formulario de review -->
+    <app-review-form
+      [visible]="mostrarFormularioReview"
+      [usuarioACalificar]="arrendador"
+      [relacionInfo]="relacionActual"
+      (reviewCreated)="onReviewCreated($event)"
+      (closed)="cerrarFormularioReview()">
+    </app-review-form>
+  </div>
+  </div>
+</div>
+</div>

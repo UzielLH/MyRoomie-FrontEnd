@@ -1,0 +1,95 @@
+<div class="lugares-container">
+  <div class="header">
+    <h1>Lugares de Oaxaca</h1>
+  </div>
+
+  <div class="content-wrapper">
+    <!-- Panel izquierdo: Lista de lugares -->
+    <div class="places-panel">
+      <div class="search-container">
+        <input
+          class="search-input"
+          type="text"
+          [(ngModel)]="searchTerm"
+          (input)="filterPlaces()"
+          placeholder="Buscar por nombre, dirección o categoría..." />
+      </div>
+
+      <div class="places-list">
+        <div *ngIf="cargandoPropiedades" class="loading-container">
+          <div class="spinner"></div>
+          <p>Cargando propiedades...</p>
+        </div>
+
+        <div *ngIf="!cargandoPropiedades && filteredPlaces.length === 0" class="no-results">
+          <p>No se encontraron propiedades disponibles</p>
+        </div>
+
+        <div class="place-card" *ngFor="let p of filteredPlaces" (click)="selectPlace(p)">
+          <div class="place-image">
+            <img [src]="p.image" [alt]="p.name" />
+          </div>
+
+          <div class="place-info">
+            <div class="rating-section">
+              <span class="rating-label">{{ p.category }}</span>
+              <div class="stars" *ngIf="p.rating > 0; else noRating">
+                <span class="star" *ngFor="let s of [1,2,3,4,5]" [class.filled]="s <= p.rating">★</span>
+                <span class="rating-text">Arrendador: {{ p.rating }}/5</span>
+              </div>
+              <ng-template #noRating>
+                <div class="stars no-rating">
+                  <span class="rating-text">Arrendador sin calificaciones</span>
+                </div>
+              </ng-template>
+            </div>
+
+            <h3 class="place-title">{{ p.name }}</h3>
+            <p class="place-address">{{ p.address }}</p>
+            
+            <div class="place-details" *ngIf="p.precio || p.habitaciones">
+              <span class="place-precio" *ngIf="p.precio">{{ p.precio }}</span>
+              <span class="place-habitaciones" *ngIf="p.habitaciones"> • {{ p.habitaciones }} habitaciones</span>
+            </div>
+
+            <div class="place-arrendador" *ngIf="p.arrendador">
+              <span class="arrendador-label">Arrendador:</span>
+              <span class="arrendador-nombre">{{ p.arrendador.nombre }}</span>
+            </div>
+
+            <div class="place-actions">
+              <button
+                class="ver-btn"
+                type="button"
+                (click)="$event.stopPropagation(); selectPlace(p)">
+                Ver en mapa
+              </button>
+
+              <button
+                class="ver-propiedad-btn"
+                type="button"
+                (click)="verPropiedad(p, $event)">
+                Ver Propiedad
+              </button>
+              
+              <button
+                *ngIf="p.arrendador"
+                class="arrendador-btn"
+                type="button"
+                (click)="verPerfilArrendador(p, $event)">
+                Ver Arrendador
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel derecho: Mapa -->
+    <div class="map-panel">
+      <div class="map-container">
+        <div id="mapa"></div>
+      </div>
+    </div>
+  </div>
+</div>

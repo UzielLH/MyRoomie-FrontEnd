@@ -1,0 +1,48 @@
+@import "tailwindcss";
+@import 'mapbox-gl/dist/mapbox-gl.css';
+:root {
+  --sidebar-width: 68px; /* Cambiar a ancho colapsado por defecto */
+  --sidebar-width-expanded: 220px; /* Ancho expandido */
+}
+
+html, body { height: 100%; margin: 0; }
+
+.app-shell { min-height: 100vh; }
+
+.app-content {
+  margin-left: var(--sidebar-width); /* Usar ancho colapsado */
+  min-height: 100vh;
+  width: calc(100% - var(--sidebar-width)); /* Asegurar que use todo el ancho disponible */
+  padding: 32px; /* Aumentar padding para más espacio */
+  box-sizing: border-box;
+  transition: margin-left .25s ease, width .25s ease; /* Suave transición */
+
+  /* mantener contenido arriba-izquierda */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+/* Cuando el sidebar está expandido */
+.app-content.sidebar-expanded {
+  margin-left: var(--sidebar-width-expanded);
+  width: calc(100% - var(--sidebar-width-expanded));
+}
+
+/* Cuando el sidebar está expandido */
+.app-content.sidebar-expanded {
+  margin-left: var(--sidebar-width-expanded);
+}
+
+/* Mejorar el padding para dar más espacio al contenido */
+.app-content {
+  padding: 24px;
+  max-width: 100%;
+}
+
+/* Asegurar que los contenedores principales tengan mejor espaciado */
+.app-content > * {
+  width: 100%;
+  max-width: 1200px;
+}

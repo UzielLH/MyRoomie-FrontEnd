@@ -1,0 +1,208 @@
+<div class="detalle-container">
+  <div class="detalle-inner">
+  <!-- Loading State -->
+  <div *ngIf="cargandoPerfil" class="loading-container">
+    <div class="spinner"></div>
+    <p>Cargando perfil del roomie...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="errorMessage && !cargandoPerfil" class="error-container">
+    <div class="error-message">
+      <h3> Error</h3>
+      <p>{{ errorMessage }}</p>
+      <button (click)="volver()" class="btn-volver">Volver a la lista</button>
+    </div>
+  </div>
+
+  <!-- Contenido Principal -->
+  <div *ngIf="!cargandoPerfil && !errorMessage && roomie" class="perfil-detalle">
+    <!-- Header con botón volver -->
+    <div class="header-detalle">
+      <button (click)="volver()" class="btn-volver">
+        <i class="fas fa-arrow-left"></i> Volver a Roomies
+      </button>
+      <h1>Perfil de Roomie</h1>
+    </div>
+
+    <!-- Card Principal -->
+    <div class="card-detalle">
+      <!-- Sección de perfil con foto -->
+      <div class="profile-section">
+        <div class="profile-photo-container">
+          <img 
+            [src]="roomie.foto_principal || 'assets/Circulo.png'" 
+            alt="Foto de perfil" 
+            class="profile-img"
+          >
+          <div *ngIf="roomie.perfil_roomie?.verificado" class="verificado-badge" title="Verificado">
+            ✓ Verificado
+          </div>
+        </div>
+
+        <div class="profile-info">
+          <h2>{{ roomie.nombre }} {{ roomie.apellido }}</h2>
+          <div class="basic-info">
+            <span class="edad">{{ roomie.edad }} años</span>
+            <span *ngIf="roomie.ocupacion" class="ocupacion"> • {{ roomie.ocupacion }}</span>
+          </div>
+          
+          <div class="rating" *ngIf="getPromedioCalificacion() > 0">
+            <div class="stars">
+              <span *ngFor="let star of getStars(getPromedioCalificacion())" 
+                    class="star" 
+                    [class.empty]="!star.full">
+              </span>
+            </div>
+            <span class="rating-text">{{ getPromedioCalificacion() }}</span>
+          </div>
+          <div *ngIf="getPromedioCalificacion() === 0" class="sin-rating">
+            Sin calificaciones aún
+          </div>
+        </div>
+      </div>
+
+      <!-- Información Detallada -->
+      <div class="info-sections">
+        <!-- Presupuesto y Ubicación -->
+        <div class="info-section">
+          <h3><i class="fas fa-dollar-sign"></i> Información Básica</h3>
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Zona Preferida:</span>
+              <span class="value">{{ roomie.perfil_roomie?.zona_preferida || 'No especificada' }}</span>
+            </div>
+            <div class="info-item">
+              <span class="label">Presupuesto:</span>
+              <span class="value">{{ formatPresupuesto(roomie.perfil_roomie?.presupuesto_min, roomie.perfil_roomie?.presupuesto_max) }}</span>
+            </div>
+            <div class="info-item" *ngIf="roomie.perfil_roomie?.horario_trabajo">
+              <span class="label">Horario de Trabajo:</span>
+              <span class="value">{{ roomie.perfil_roomie?.horario_trabajo }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estilo de Vida -->
+        <div class="info-section" *ngIf="roomie.perfil_roomie">
+          <h3><i class="fas fa-home"></i> Estilo de Vida</h3>
+          <div class="info-grid">
+            <div class="info-item" *ngIf="roomie.perfil_roomie.nivel_limpieza">
+              <span class="label">Nivel de Limpieza:</span>
+              <span class="value">{{ getNivelLabel(roomie.perfil_roomie.nivel_limpieza) }}</span>
+            </div>
+            <div class="info-item" *ngIf="roomie.perfil_roomie.nivel_ruido">
+              <span class="label">Nivel de Ruido:</span>
+              <span class="value">{{ getNivelLabel(roomie.perfil_roomie.nivel_ruido) }}</span>
+            </div>
+            <div class="info-item" *ngIf="roomie.perfil_roomie.sociabilidad">
+              <span class="label">Sociabilidad:</span>
+              <span class="value">{{ getNivelLabel(roomie.perfil_roomie.sociabilidad) }}</span>
+            </div>
+          </div>
+
+          <!-- Tags de características -->
+          <div class="tags-section">
+            <span *ngIf="roomie.perfil_roomie.fumador" class="tag smoking">Fumador</span>
+            <span *ngIf="!roomie.perfil_roomie.fumador && roomie.perfil_roomie.fumador !== undefined" class="tag no-smoking">No fumador</span>
+            <span *ngIf="roomie.perfil_roomie.mascotas" class="tag pets">Con mascotas</span>
+            <span *ngIf="!roomie.perfil_roomie.mascotas && roomie.perfil_roomie.mascotas !== undefined" class="tag no-pets">Sin mascotas</span>
+            <span *ngIf="roomie.perfil_roomie.visitas_frecuentes" class="tag visits">Visitas frecuentes</span>
+            <span *ngIf="!roomie.perfil_roomie.visitas_frecuentes && roomie.perfil_roomie.visitas_frecuentes !== undefined" class="tag no-visits">Sin visitas frecuentes</span>
+          </div>
+        </div>
+
+        <!-- Biografía -->
+        <div class="info-section" *ngIf="roomie.perfil_roomie?.biografia">
+          <h3><i class="fas fa-user"></i> Sobre mí</h3>
+          <p class="biografia">{{ roomie.perfil_roomie?.biografia }}</p>
+        </div>
+
+        <!-- Intereses -->
+        <div class="info-section" *ngIf="roomie.perfil_roomie && roomie.perfil_roomie.intereses && roomie.perfil_roomie.intereses.length > 0">
+          <h3><i class="fas fa-heart"></i> Intereses</h3>
+          <div class="tags-section">
+            <span *ngFor="let interes of roomie.perfil_roomie.intereses" class="tag interes">
+              {{ interes.nombre }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Dealbreakers -->
+        <div class="info-section" *ngIf="roomie.perfil_roomie && roomie.perfil_roomie.dealbreakers && roomie.perfil_roomie.dealbreakers.length > 0">
+          <h3><i class="fas fa-times-circle"></i> Dealbreakers</h3>
+          <div class="tags-section">
+            <span *ngFor="let dealbreaker of roomie.perfil_roomie.dealbreakers" class="tag dealbreaker">
+              {{ dealbreaker.nombre }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Reviews -->
+    <div class="reviews-section">
+      <div class="reviews-header">
+        <button class="btn-reviews" (click)="toggleReviews()">
+          <i class="fas fa-star"></i>
+          {{ mostrarReviews ? ' REVIEWS' : 'VER REVIEWS' }}
+          <span class="review-count">({{ getTotalReviews() }})</span>
+        </button>
+        
+        <div *ngIf="getPromedioCalificacion() > 0" class="promedio-general">
+          <div class="stars">
+            <span *ngFor="let star of getStars(getPromedioCalificacion())" 
+                  class="star" 
+                  [class.empty]="!star.full">
+            </span>
+          </div>
+          <span class="rating-text">{{ getPromedioCalificacion() }}</span>
+        </div>
+      </div>
+
+      <!-- Contenido de Reviews -->
+      <div *ngIf="mostrarReviews" class="reviews-content">
+        <!-- Loading -->
+        <div *ngIf="cargandoReviews" class="reviews-loading">
+          <p>Cargando reviews...</p>
+        </div>
+
+        <!-- Reviews Recibidas -->
+        <div *ngIf="!cargandoReviews" class="reviews-tabs">
+          <div class="reviews-header-actions">
+            <h4>Reviews Recibidas ({{ reviewsRecibidas.length }})</h4>
+            <button *ngIf="puedeDejarReview" (click)="abrirReviewModal()" class="btn-write-review" [disabled]="cargandoCheckReview">
+              <i class="fas fa-pencil-alt"></i> Escribir Review
+            </button>
+            <div *ngIf="cargandoCheckReview" class="spinner-small"></div>
+          </div>
+          
+          <div *ngIf="reviewsRecibidas.length === 0" class="no-reviews">
+            <p>Este roomie aún no tiene reviews</p>
+          </div>
+
+          <div class="reviews-list">
+            <app-review-card 
+              *ngFor="let review of reviewsRecibidas" 
+              [review]="review"
+              [showProperty]="false"
+              [showReviewer]="true"
+              [compact]="false">
+            </app-review-card>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</div>
+
+<!-- Review Form Modal -->
+<app-review-form
+  *ngIf="mostrarReviewModal"
+  [visible]="mostrarReviewModal"
+  [usuarioACalificar]="roomie"
+  [relacionInfo]="relacionParaReview"
+  (closed)="cerrarReviewModal()"
+  (reviewCreated)="onReviewEnviada()"
+></app-review-form>

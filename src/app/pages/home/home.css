@@ -1,0 +1,438 @@
+.home-container {
+  background: linear-gradient(135deg, #fff5f0 0%, #ffe8dc 100%);
+  min-height: 100vh;
+  width: 100%;
+  margin: 0;
+  margin-left: 68px;
+  padding: 40px 20px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  transition: margin-left 0.3s ease;
+}
+
+.card-wrapper {
+  padding-top: 20px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 30px;
+  animation: fadeInUp 0.6s ease;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.home-card {
+  max-width: 1000px;
+  width: 100%;
+  box-shadow: 0 10px 40px rgba(255, 91, 75, 0.25);
+  background-color: white;
+  border-radius: 25px;
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid #ffe8dc;
+  transition: all 0.3s ease;
+}
+
+.home-card:hover {
+  box-shadow: 0 15px 50px rgba(255, 91, 75, 0.35);
+  border-color: #FFB347;
+  transform: translateY(-5px);
+}
+
+.image-carousel {
+  width: 100%;
+  height: 400px;
+  overflow: hidden;
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 127, 80, 0.1) 0%, rgba(255, 179, 71, 0.1) 100%);
+}
+
+.carousel-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.8s ease-in-out, transform 0.8s ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.carousel-image.fade-in {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.carousel-image.fade-out {
+  opacity: 0;
+  transform: scale(1.05);
+}
+
+.image-carousel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255, 127, 80, 0.1) 0%, transparent 50%, rgba(255, 179, 71, 0.1) 100%);
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.image-carousel:hover::before {
+  opacity: 1;
+}
+
+.nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.9) 100%);
+  color: #FF7F50;
+  width: 60px;
+  height: 60px;
+  border: 3px solid #ffe8dc;
+  border-radius: 50%;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 2;
+  box-shadow: 0 6px 20px rgba(255, 127, 80, 0.3);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.nav-button:hover {
+  background: linear-gradient(135deg, #FFB347 0%, #FF7F50 100%);
+  color: white;
+  transform: translateY(-50%) scale(1.15);
+  box-shadow: 0 8px 25px rgba(255, 127, 80, 0.4);
+  border-color: #FF7F50;
+}
+
+.prev-button {
+  left: 20px;
+}
+
+.next-button {
+  right: 20px;
+}
+
+.image-carousel:hover .nav-button {
+  opacity: 1;
+}
+
+.welcome-overlay {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 3;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.05); }
+}
+
+.welcome-text {
+  font-size: 42px;
+  font-weight: 800;
+  font-style: italic;
+  color: white;
+  text-decoration: none;
+  margin: 0;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  padding: 15px 40px;
+  border-radius: 50px;
+  line-height: 1.2;
+  box-shadow: 0 8px 25px rgba(255, 91, 75, 0.4);
+  letter-spacing: 3px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  border: 3px solid rgba(255, 255, 255, 0.3);
+}
+
+/* Info Cards */
+.info-card,
+.info-card2 {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: stretch;
+  background-color: white;
+  border-radius: 25px;
+  box-shadow: 0 10px 40px rgba(255, 91, 75, 0.25);
+  padding: 0;
+  width: 100%;
+  max-width: 1000px;
+  height: auto;
+  border-left: 8px solid #FF7F50;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.info-card:hover,
+.info-card2:hover {
+  box-shadow: 0 15px 50px rgba(255, 91, 75, 0.35);
+  border-color: #FF5B4B;
+  transform: translateY(-5px);
+}
+
+.info-card-content,
+.info-card-content2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  width: 100%;
+}
+
+.info-card-image,
+.info-card-image2 {
+  width: 250px;
+  height: auto;
+  min-height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.info-card:hover .info-card-image,
+.info-card2:hover .info-card-image2 {
+  transform: scale(1.05);
+}
+
+.info-card-text,
+.info-card-text2 {
+  flex: 1;
+  padding: 40px 50px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.info-card-title,
+.info-card-title2 {
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  color: white;
+  padding: 15px 30px;
+  border-radius: 50px;
+  display: inline-block;
+  margin-bottom: 25px;
+  align-self: flex-start;
+  box-shadow: 0 6px 20px rgba(255, 91, 75, 0.3);
+  transition: all 0.3s ease;
+}
+
+.info-card:hover .info-card-title,
+.info-card2:hover .info-card-title2 {
+  box-shadow: 0 8px 25px rgba(255, 91, 75, 0.4);
+  transform: translateY(-3px);
+}
+
+.info-card-title h2,
+.info-card-title2 h2 {
+  font-size: 28px;
+  text-align: center;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin: 0;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.info-card-description,
+.info-card-description2 {
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.8;
+  color: #555;
+  margin: 0;
+  text-align: justify;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .home-container {
+    margin-left: 0;
+    padding: 80px 15px 30px;
+  }
+
+  .card-wrapper {
+    padding-top: 10px;
+    margin-bottom: 20px;
+  }
+
+  .image-carousel {
+    height: 300px;
+  }
+
+  .welcome-text {
+    font-size: 28px;
+    padding: 12px 30px;
+    letter-spacing: 2px;
+  }
+
+  .welcome-overlay {
+    bottom: 30px;
+  }
+
+  .nav-button {
+    width: 50px;
+    height: 50px;
+    font-size: 32px;
+  }
+
+  .prev-button {
+    left: 10px;
+  }
+
+  .next-button {
+    right: 10px;
+  }
+
+  .info-card,
+  .info-card2 {
+    flex-direction: column;
+    border-left: none;
+    border-top: 8px solid #FF7F50;
+  }
+
+  .info-card-image,
+  .info-card-image2 {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .info-card-text,
+  .info-card-text2 {
+    padding: 30px 25px;
+  }
+
+  .info-card-title,
+  .info-card-title2 {
+    align-self: center;
+    margin-bottom: 20px;
+  }
+
+  .info-card-title h2,
+  .info-card-title2 h2 {
+    font-size: 24px;
+  }
+
+  .info-card-description,
+  .info-card-description2 {
+    font-size: 15px;
+    line-height: 1.6;
+    text-align: left;
+  }
+}
+
+@media (max-width: 480px) {
+  .home-container {
+    padding: 70px 10px 20px;
+  }
+
+  .image-carousel {
+    height: 250px;
+  }
+
+  .welcome-text {
+    font-size: 24px;
+    padding: 10px 25px;
+    letter-spacing: 1px;
+  }
+
+  .nav-button {
+    width: 45px;
+    height: 45px;
+    font-size: 28px;
+  }
+
+  .info-card-text,
+  .info-card-text2 {
+    padding: 25px 20px;
+  }
+
+  .info-card-title h2,
+  .info-card-title2 h2 {
+    font-size: 22px;
+  }
+
+  .info-card-description,
+  .info-card-description2 {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .home-container {
+    padding: 30px 20px;
+  }
+
+  .image-carousel {
+    height: 350px;
+  }
+
+  .welcome-text {
+    font-size: 36px;
+  }
+
+  .info-card-text,
+  .info-card-text2 {
+    padding: 35px 40px;
+  }
+}
+
+/* Animaciones adicionales */
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(50px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.info-card-text,
+.info-card-text2 {
+  animation: slideInLeft 0.6s ease;
+}
+
+.info-card-image,
+.info-card-image2 {
+  animation: slideInRight 0.6s ease;
+}

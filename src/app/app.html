@@ -1,0 +1,6 @@
+<div class="app-shell">
+  <app-navbar (sidebarToggle)="onSidebarToggle($event)"></app-navbar>
+  <main class="app-content" [class.sidebar-expanded]="!isSidebarCollapsed">
+    <router-outlet></router-outlet>
+  </main>
+</div>

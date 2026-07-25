@@ -1,0 +1,160 @@
+<div class="reviews-container">
+  <h1>Mis Reviews y Relaciones</h1>
+
+  <!-- Estadísticas -->
+  <div class="estadisticas-card" *ngIf="estadisticas && !cargando">
+    <h2>Mis Estadísticas</h2>
+    <div class="stats-grid">
+      <div class="stat-item">
+        <span class="stat-label">Total Reviews</span>
+        <span class="stat-value">{{ estadisticas.total_reviews }}</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-label">Promedio General</span>
+        <div class="stat-value">
+          <span class="rating">{{ estadisticas.promedio_general }}</span>
+          <app-rating-stars 
+            [rating]="estadisticas.promedio_general" 
+            [readonly]="true" 
+            size="small">
+          </app-rating-stars>
+        </div>
+      </div>
+      <div class="stat-item" *ngIf="estadisticas.promedio_limpieza > 0">
+        <span class="stat-label">Limpieza</span>
+        <span class="stat-value">{{ estadisticas.promedio_limpieza }}</span>
+      </div>
+      <div class="stat-item" *ngIf="estadisticas.promedio_comunicacion > 0">
+        <span class="stat-label">Comunicación</span>
+        <span class="stat-value">{{ estadisticas.promedio_comunicacion }}</span>
+      </div>
+      <div class="stat-item" *ngIf="estadisticas.promedio_respeto > 0">
+        <span class="stat-label">Respeto</span>
+        <span class="stat-value">{{ estadisticas.promedio_respeto }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs de navegación -->
+  <div class="tabs">
+    <button 
+      class="tab" 
+      [class.active]="vistaActual === 'recibidas'"
+      (click)="cambiarVista('recibidas')">
+      Reviews Recibidas ({{ reviewsRecibidas.length }})
+    </button>
+    <button 
+      class="tab" 
+      [class.active]="vistaActual === 'dadas'"
+      (click)="cambiarVista('dadas')">
+      Reviews Dadas ({{ reviewsDadas.length }})
+    </button>
+
+  </div>
+
+  <!-- Cargando -->
+  <div *ngIf="cargando" class="loading">
+    <p>Cargando...</p>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="error">
+    <p>{{ error }}</p>
+  </div>
+
+  <!-- Lista de Reviews Recibidas -->
+  <div *ngIf="!cargando && vistaActual === 'recibidas'" class="reviews-list">
+    <div *ngIf="reviewsRecibidas.length === 0" class="no-reviews">
+      <p>No has recibido reviews aún</p>
+    </div>
+    
+    <div *ngFor="let review of reviewsRecibidas" class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <img [src]="review.calificador_info?.foto_principal || 'assets/Circulo.png'" 
+               alt="Foto" 
+               class="reviewer-avatar">
+          <div>
+            <h3>{{ review.calificador_info?.nombre }} {{ review.calificador_info?.apellido }}</h3>
+            <p class="review-date">{{ formatearFecha(review.fecha_creacion) }}</p>
+          </div>
+        </div>
+        <div class="review-rating">
+          <app-rating-stars 
+            [rating]="review.puntuacion_general" 
+            [readonly]="true" 
+            size="small">
+          </app-rating-stars>
+          <span class="rating-number">{{ review.puntuacion_general }}/5</span>
+        </div>
+      </div>
+      
+      <div class="review-body">
+        <p class="review-comment">{{ review.comentario || 'Sin comentarios' }}</p>
+        
+        <div class="review-details" *ngIf="review.puntuacion_limpieza || review.puntuacion_comunicacion || review.puntuacion_respeto">
+          <div class="detail-item" *ngIf="review.puntuacion_limpieza">
+            <span class="detail-label">Limpieza:</span>
+            <span class="detail-value">{{ review.puntuacion_limpieza }}/5</span>
+          </div>
+          <div class="detail-item" *ngIf="review.puntuacion_comunicacion">
+            <span class="detail-label">Comunicación:</span>
+            <span class="detail-value">{{ review.puntuacion_comunicacion }}/5</span>
+          </div>
+          <div class="detail-item" *ngIf="review.puntuacion_respeto">
+            <span class="detail-label">Respeto:</span>
+            <span class="detail-value">{{ review.puntuacion_respeto }}/5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de Reviews Dadas -->
+  <div *ngIf="!cargando && vistaActual === 'dadas'" class="reviews-list">
+    <div *ngIf="reviewsDadas.length === 0" class="no-reviews">
+      <p>No has dado reviews aún</p>
+    </div>
+    
+    <div *ngFor="let review of reviewsDadas" class="review-card">
+      <div class="review-header">
+        <div class="reviewer-info">
+          <img [src]="review.calificado_info?.foto_principal || 'assets/Circulo.png'" 
+               alt="Foto" 
+               class="reviewer-avatar">
+          <div>
+            <h3>Review a: {{ review.calificado_info?.nombre }} {{ review.calificado_info?.apellido }}</h3>
+            <p class="review-date">{{ formatearFecha(review.fecha_creacion) }}</p>
+          </div>
+        </div>
+        <div class="review-rating">
+          <app-rating-stars 
+            [rating]="review.puntuacion_general" 
+            [readonly]="true" 
+            size="small">
+          </app-rating-stars>
+          <span class="rating-number">{{ review.puntuacion_general }}/5</span>
+        </div>
+      </div>
+      
+      <div class="review-body">
+        <p class="review-comment">{{ review.comentario || 'Sin comentarios' }}</p>
+        
+        <div class="review-details" *ngIf="review.puntuacion_limpieza || review.puntuacion_comunicacion || review.puntuacion_respeto">
+          <div class="detail-item" *ngIf="review.puntuacion_limpieza">
+            <span class="detail-label">Limpieza:</span>
+            <span class="detail-value">{{ review.puntuacion_limpieza }}/5</span>
+          </div>
+          <div class="detail-item" *ngIf="review.puntuacion_comunicacion">
+            <span class="detail-label">Comunicación:</span>
+            <span class="detail-value">{{ review.puntuacion_comunicacion }}/5</span>
+          </div>
+          <div class="detail-item" *ngIf="review.puntuacion_respeto">
+            <span class="detail-label">Respeto:</span>
+            <span class="detail-value">{{ review.puntuacion_respeto }}/5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

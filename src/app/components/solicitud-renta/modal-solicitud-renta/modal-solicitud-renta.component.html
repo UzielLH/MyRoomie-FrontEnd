@@ -1,0 +1,184 @@
+<!-- Modal de Solicitud de Renta -->
+<div class="modal-overlay" *ngIf="mostrar" (click)="cerrarModal()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    
+    <!-- Header del Modal -->
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="fas fa-home"></i>
+        Solicitar Renta
+      </h2>
+      <button class="btn-close" (click)="cerrarModal()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Información del Arrendador -->
+    <div class="arrendador-info" *ngIf="arrendador">
+      <div class="arrendador-avatar">
+        <img [src]="arrendador.foto_principal || '/assets/default-avatar.png'" 
+             [alt]="arrendador.nombre + ' ' + arrendador.apellido">
+      </div>
+      <div class="arrendador-datos">
+        <h3>{{ arrendador.nombre }} {{ arrendador.apellido }}</h3>
+        <div class="rating" *ngIf="arrendador.promedio_calificacion">
+          <span class="stars">
+            <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]; let i = index" 
+               [class.filled]="i < arrendador.promedio_calificacion!"></i>
+          </span>
+          <span class="rating-text">{{ arrendador.promedio_calificacion | number:'1.1-1' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contenido del Modal -->
+    <div class="modal-body">
+      
+      <!-- Formulario de Solicitud -->
+      <div class="form-section">
+        <h3>
+          <i class="fas fa-calendar-alt"></i>
+          Detalles de la Solicitud
+        </h3>
+
+        <div class="form-grid">
+          <!-- Fecha de Inicio -->
+          <div class="form-group">
+            <label for="fechaInicio">Fecha de Inicio Deseada</label>
+            <input type="date" 
+                   id="fechaInicio"
+                   [(ngModel)]="solicitud.fecha_inicio_deseada"
+                   [min]="fechaMinima"
+                   class="form-control"
+                   required>
+          </div>
+
+          <!-- Duración -->
+          <div class="form-group">
+            <label for="duracion">Duración del Contrato</label>
+            <select id="duracion" 
+                    [(ngModel)]="solicitud.duracion_meses"
+                    class="form-control"
+                    required>
+              <option *ngFor="let opcion of opcionesDuracion" [value]="opcion.valor">
+                {{ opcion.texto }}
+              </option>
+            </select>
+          </div>
+
+          <!-- Presupuesto -->
+          <div class="form-group">
+            <label>Renta Mensual</label>
+            <div class="static-price">
+              {{ formatearPrecio(solicitud.presupuesto_ofrecido) }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Mensaje Personal -->
+        <div class="form-group">
+          <label for="mensaje">Mensaje Personal</label>
+          <textarea id="mensaje"
+                    [(ngModel)]="solicitud.mensaje_personal"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Cuéntale al arrendador sobre ti, por qué serías un buen inquilino, tus horarios, etc. (mínimo 20 caracteres)"
+                    required></textarea>
+          <div class="char-counter">
+            {{ solicitud.mensaje_personal.length }}/500 caracteres
+          </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="resumen-solicitud" *ngIf="solicitud.fecha_inicio_deseada && solicitud.duracion_meses">
+          <h4>Resumen de tu Solicitud</h4>
+          <div class="resumen-grid">
+            <div class="resumen-item">
+              <span class="label">Período:</span>
+              <span class="value">{{ formatearFecha(solicitud.fecha_inicio_deseada) }} - {{ calcularFechaFin() }}</span>
+            </div>
+            <div class="resumen-item">
+              <span class="label">Duración:</span>
+              <span class="value">{{ getDuracionTexto(solicitud.duracion_meses) }}</span>
+            </div>
+            <div class="resumen-item">
+              <span class="label">Renta mensual:</span>
+              <span class="value">{{ formatearPrecio(solicitud.presupuesto_ofrecido) }}</span>
+            </div>
+            <div class="resumen-item total">
+              <span class="label">Costo total estimado:</span>
+              <span class="value">{{ formatearPrecio(calcularCostoTotal()) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mensaje de Error -->
+      <div class="error-message" *ngIf="errorMessage">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{ errorMessage }}
+      </div>
+    </div>
+
+    <!-- Footer del Modal -->
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="cerrarModal()" [disabled]="enviandoSolicitud">
+        Cancelar
+      </button>
+      <button class="btn btn-primary" 
+              (click)="mostrarResumenConfirmacion()"
+              [disabled]="enviandoSolicitud">
+        <i class="fas fa-paper-plane"></i>
+        Enviar Solicitud
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Confirmación -->
+<div class="modal-overlay confirmation-modal" *ngIf="mostrarConfirmacion" (click)="cancelarConfirmacion()">
+  <div class="modal-container small" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="fas fa-check-circle"></i>
+        Confirmar Solicitud
+      </h2>
+    </div>
+
+    <div class="modal-body">
+      <p>¿Estás seguro de que deseas enviar esta solicitud de renta?</p>
+      
+      <div class="confirmacion-resumen">
+        <div class="resumen-item">
+          <strong>Arrendador:</strong> {{ arrendador.nombre }} {{ arrendador.apellido }}
+        </div>
+
+        <div class="resumen-item">
+          <strong>Fecha de inicio:</strong> {{ formatearFecha(solicitud.fecha_inicio_deseada) }}
+        </div>
+        <div class="resumen-item">
+          <strong>Duración:</strong> {{ getDuracionTexto(solicitud.duracion_meses) }}
+        </div>
+        <div class="resumen-item">
+          <strong>Presupuesto:</strong> {{ formatearPrecio(solicitud.presupuesto_ofrecido) }}/mes
+        </div>
+      </div>
+
+      <div class="confirmacion-nota">
+        <i class="fas fa-info-circle"></i>
+        Una vez enviada, el arrendador recibirá tu solicitud y podrá contactarte para coordinar una visita o entrevista.
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="cancelarConfirmacion()" [disabled]="enviandoSolicitud">
+        Volver
+      </button>
+      <button class="btn btn-primary" (click)="confirmarEnvio()" [disabled]="enviandoSolicitud">
+        <i class="fas fa-spinner fa-spin" *ngIf="enviandoSolicitud"></i>
+        <i class="fas fa-check" *ngIf="!enviandoSolicitud"></i>
+        {{ enviandoSolicitud ? 'Enviando...' : 'Confirmar y Enviar' }}
+      </button>
+    </div>
+  </div>
+</div>

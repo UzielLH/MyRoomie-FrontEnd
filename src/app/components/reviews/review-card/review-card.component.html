@@ -1,0 +1,77 @@
+<div class="review-card" [class.compact]="compact">
+  <!-- Header de la review -->
+  <div class="review-header">
+    <div class="reviewer-info" *ngIf="showReviewer">
+      <div class="reviewer-avatar">
+        <div class="avatar-placeholder">
+          {{ getInitials(review.calificador_info.nombre) }}
+        </div>
+      </div>
+      <div class="reviewer-details">
+        <h4 class="reviewer-name">{{ review.calificador_info.nombre }}</h4>
+        <span class="reviewer-username">@{{ review.calificador_info.username }}</span>
+      </div>
+    </div>
+    
+    <div class="review-meta">
+      <div class="review-date">{{ formatearFecha(review.fecha_creacion) }}</div>
+      <div class="review-type">{{ getTipoReviewTexto(review.tipo) }}</div>
+    </div>
+  </div>
+
+  <!-- Calificación principal -->
+  <div class="review-rating-main">
+    <app-rating-stars 
+      [rating]="review.puntuacion_general"
+      [readonly]="true"
+      size="medium">
+    </app-rating-stars>
+    <span class="rating-number">({{ review.puntuacion_general }}/5)</span>
+  </div>
+
+  <!-- Calificaciones detalladas -->
+  <div class="review-detailed-ratings" *ngIf="hasDetailedRatings() && !compact">
+    <div class="rating-item" *ngIf="review.puntuacion_limpieza">
+      <span class="rating-label">Limpieza:</span>
+      <app-rating-stars 
+        [rating]="review.puntuacion_limpieza"
+        [readonly]="true"
+        size="small">
+      </app-rating-stars>
+      <span class="rating-value">{{ review.puntuacion_limpieza }}/5</span>
+    </div>
+    
+    <div class="rating-item" *ngIf="review.puntuacion_comunicacion">
+      <span class="rating-label">Comunicación:</span>
+      <app-rating-stars 
+        [rating]="review.puntuacion_comunicacion"
+        [readonly]="true"
+        size="small">
+      </app-rating-stars>
+      <span class="rating-value">{{ review.puntuacion_comunicacion }}/5</span>
+    </div>
+    
+    <div class="rating-item" *ngIf="review.puntuacion_respeto">
+      <span class="rating-label">Respeto:</span>
+      <app-rating-stars 
+        [rating]="review.puntuacion_respeto"
+        [readonly]="true"
+        size="small">
+      </app-rating-stars>
+      <span class="rating-value">{{ review.puntuacion_respeto }}/5</span>
+    </div>
+  </div>
+
+  <!-- Comentario -->
+  <div class="review-comment" *ngIf="review.comentario">
+    <p>{{ review.comentario }}</p>
+  </div>
+
+  <!-- Información de la propiedad -->
+  <div class="review-property" *ngIf="showProperty && review.propiedad_info">
+    <div class="property-info">
+      <i class="fas fa-home"></i>
+      <span>{{ review.propiedad_info.titulo }}</span>
+    </div>
+  </div>
+</div>

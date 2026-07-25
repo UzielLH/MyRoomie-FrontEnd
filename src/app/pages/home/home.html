@@ -1,0 +1,70 @@
+<div class="home-container">
+    <div class="card-wrapper">
+        <mat-card class="home-card">
+            <div class="image-carousel">
+                <img [src]="currentImage" alt="Imagen del carrusel" [class]="'carousel-image ' + imageClass">
+                
+                <!-- Botón anterior -->
+                <button mat-fab class="nav-button prev-button" (click)="previousImage()" aria-label="Imagen anterior">
+                    &#8249;
+                </button>
+                
+                <!-- Botón siguiente -->
+                <button mat-fab class="nav-button next-button" (click)="nextImage()" aria-label="Imagen siguiente">
+                    &#8250;
+                </button>
+
+                <!-- Contenedor para el texto "BIENVENIDO" -->
+                <div class="welcome-overlay">
+                    <h1 class="welcome-text">BIENVENIDO</h1>
+                </div>
+            </div>
+        </mat-card>
+    </div>
+
+    <!-- Primera card debajo del carrusel -->
+    <div class="card-wrapper">
+        <mat-card class="info-card">
+            <div class="info-card-content">
+                <!-- Imagen a la derecha -->
+                <img src="assets/roomie.jpg" alt="Roomie" class="info-card-image">
+
+                <!-- Contenido textual -->
+                <div class="info-card-text">
+                    <!-- Título en un rectángulo naranja -->
+                    <div class="info-card-title">
+                        <h2>ROOMIE</h2>
+                    </div>
+
+                    <!-- Descripción -->
+                    <p class="info-card-description">
+                        Es una persona con la que compartes una vivienda, normalmente para dividir gastos como renta, servicios y comida. Viven juntos como compañeros de casa o departamento.
+                    </p>
+                </div>
+            </div>
+        </mat-card>
+    </div>
+
+    <!-- Segunda card debajo de la primera -->
+    <div class="card-wrapper">
+        <mat-card class="info-card2">
+            <div class="info-card-content2">
+                <!-- Imagen a la derecha -->
+                <img src="assets/arrendador.jpeg" alt="Arrendador" class="info-card-image2">
+
+                <!-- Contenido textual -->
+                <div class="info-card-text2">
+                    <!-- Título en un rectángulo naranja -->
+                    <div class="info-card-title2">
+                        <h2>ARRENDADOR</h2>
+                    </div>
+
+                    <!-- Descripción -->
+                    <p class="info-card-description2">
+                        Es una persona con la que compartes una vivienda, normalmente para dividir gastos como renta, servicios y comida. Viven juntos como compañeros de casa o departamento.
+                    </p>
+                </div>
+            </div>
+        </mat-card>
+    </div>
+</div>

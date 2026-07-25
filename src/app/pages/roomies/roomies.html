@@ -1,0 +1,273 @@
+<div class="busqueda-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>LISTA DE ROOMIES</h1>
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="Buscar roomies..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearchInput()"
+        class="search-input">
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <div class="filter-toggle">
+      <button 
+        (click)="toggleFilters()" 
+        class="filter-btn">
+        Filtros {{ showFilters ? '▲' : '▼' }}
+      </button>
+    </div>
+    
+    <div class="filters" [class.show]="showFilters">
+      <!-- Filtros Generales -->
+      <div class="filter-group">
+        <label>Ubicación:</label>
+        <select [(ngModel)]="selectedLocation" (change)="onFilterChange()">
+          <option value="">Todas las ubicaciones</option>
+          <option value="oaxaca">Oaxaca de Juárez, México</option>
+          <option value="mexico">Ciudad de México</option>
+          <option value="guadalajara">Guadalajara, México</option>
+          <option value="monterrey">Monterrey, México</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Calificación mínima:</label>
+        <select [(ngModel)]="minRating" (change)="onFilterChange()">
+          <option value="0">Cualquier calificación</option>
+          <option value="3">3 estrellas o más</option>
+          <option value="4">4 estrellas o más</option>
+          <option value="5">5 estrellas</option>
+        </select>
+      </div>
+
+      <!-- Filtros específicos para Roomies -->
+      <div class="filter-section-title">
+        <h3>Características del Roomie</h3>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Fumador?:</label>
+        <select [(ngModel)]="filtroFumador" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí fuma</option>
+          <option value="no">No fuma</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Tiene mascotas?:</label>
+        <select [(ngModel)]="filtroMascotas" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí tiene mascotas</option>
+          <option value="no">No tiene mascotas</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Nivel de limpieza:</label>
+        <select [(ngModel)]="filtroNivelLimpieza" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="muy_limpio">Muy limpio</option>
+          <option value="limpio">Limpio</option>
+          <option value="normal">Normal</option>
+          <option value="relajado">Relajado</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Nivel de ruido:</label>
+        <select [(ngModel)]="filtroNivelRuido" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="muy_silencioso">Muy silencioso</option>
+          <option value="silencioso">Silencioso</option>
+          <option value="normal">Normal</option>
+          <option value="ruidoso">Ruidoso</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Sociabilidad:</label>
+        <select [(ngModel)]="filtroSociabilidad" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="muy_social">Muy social</option>
+          <option value="social">Social</option>
+          <option value="equilibrado">Equilibrado</option>
+          <option value="reservado">Reservado</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Visitas frecuentes?:</label>
+        <select [(ngModel)]="filtroVisitasFrecuentes" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí recibe visitas frecuentes</option>
+          <option value="no">No recibe visitas frecuentes</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Zona preferida:</label>
+        <input 
+          type="text" 
+          placeholder="Ej: Centro, Norte, Sur..."
+          [(ngModel)]="filtroZonaPreferida" 
+          (input)="onFilterChange()">
+      </div>
+
+      <div class="filter-group">
+        <label>Presupuesto mínimo:</label>
+        <input 
+          type="number" 
+          placeholder="Ej: 3000"
+          [(ngModel)]="filtroPresupuestoMin" 
+          (input)="onFilterChange()">
+      </div>
+
+      <div class="filter-group">
+        <label>Presupuesto máximo:</label>
+        <input 
+          type="number" 
+          placeholder="Ej: 8000"
+          [(ngModel)]="filtroPresupuestoMax" 
+          (input)="onFilterChange()">
+      </div>
+
+      <div class="filter-group">
+        <label>¿Verificado?:</label>
+        <select [(ngModel)]="filtroVerificado" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Solo verificados</option>
+          <option value="no">No verificados</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de resultados -->
+  <div class="results-section">
+    <!-- Mensaje de carga -->
+    <div *ngIf="isLoading" class="loading-message">
+      <p>Cargando roomies...</p>
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="errorMessage && !isLoading" class="error-message">
+      <p>{{ errorMessage }}</p>
+      <button (click)="cargarRoomies()" class="retry-btn">Reintentar</button>
+    </div>
+
+    <!-- Resultados -->
+    <div *ngIf="!isLoading && !errorMessage">
+      <div class="results-header">
+        <span>{{ filteredRoomies.length }} Resultados Encontrados</span>
+      </div>
+
+      <!-- Mensaje cuando no hay roomies -->
+      <div *ngIf="filteredRoomies.length === 0" class="no-roomies-message">
+        <div class="no-roomies-content">
+          <h3>🏠 No hay roomies disponibles</h3>
+          <p>Actualmente no hay roomies con esas caracteristicas registrados.</p>
+         
+          <p><strong>¿Eres un inquilino buscando cuarto?</strong></p>
+          <p>Regístrate y completa tu perfil para aparecer en esta lista.</p>
+        </div>
+      </div>
+
+      <div class="roomie-list" *ngIf="filteredRoomies.length > 0">
+        <div 
+          *ngFor="let roomie of filteredRoomies" 
+          class="roomie-card"
+          [class.highlighted]="roomie.highlighted">
+          
+          <div class="roomie-avatar">
+            <img [src]="roomie.avatar" [alt]="roomie.name">
+            <span *ngIf="roomie.verificado" class="verificado-badge" title="Verificado">✓</span>
+          </div>
+          
+          <div class="roomie-info">
+            <h3>{{ roomie.name }}</h3>
+            <div class="basic-info">
+              <span class="edad">{{ roomie.edad }} años</span>
+              <span *ngIf="roomie.ocupacion" class="ocupacion"> • {{ roomie.ocupacion }}</span>
+            </div>
+            
+            <div class="location">
+              <span class="label">ZONA PREFERIDA</span>
+              <span class="value">{{ roomie.zona_preferida || 'No especificada' }}</span>
+            </div>
+            
+            <div class="presupuesto">
+              <span class="label">PRESUPUESTO</span>
+              <span class="value">{{ formatPresupuesto(roomie.presupuesto_min, roomie.presupuesto_max) }}</span>
+            </div>
+            
+            <div class="rating">
+              <span *ngFor="let star of getStars(roomie.rating)" 
+                    class="star" 
+                    [class.empty]="!star.full">
+              </span>
+              <span *ngIf="roomie.rating === 0" class="sin-calificacion">Sin calificaciones aún</span>
+            </div>
+            
+            <!-- Información adicional -->
+            <div *ngIf="roomie.horario_trabajo" class="extra-info">
+              <span class="info-label">Horario:</span>
+              <span class="info-value">{{ roomie.horario_trabajo }}</span>
+            </div>
+
+            <div *ngIf="roomie.nivel_limpieza" class="extra-info">
+              <span class="info-label">Limpieza:</span>
+              <span class="info-value">{{ getNivelLabel(roomie.nivel_limpieza) }}</span>
+            </div>
+
+            <div *ngIf="roomie.nivel_ruido" class="extra-info">
+              <span class="info-label">Ruido:</span>
+              <span class="info-value">{{ getNivelLabel(roomie.nivel_ruido) }}</span>
+            </div>
+
+            <div *ngIf="roomie.sociabilidad" class="extra-info">
+              <span class="info-label">Sociabilidad:</span>
+              <span class="info-value">{{ getNivelLabel(roomie.sociabilidad) }}</span>
+            </div>
+
+            <!-- Tags de características -->
+            <div class="tags">
+              <span *ngIf="roomie.verificado" class="tag verified">Verificado</span>
+              <span *ngIf="roomie.fumador" class="tag smoking">Fumador</span>
+              <span *ngIf="!roomie.fumador && roomie.fumador !== undefined" class="tag no-smoking">No fumador</span>
+              <span *ngIf="roomie.mascotas" class="tag pets">Con mascotas</span>
+              <span *ngIf="!roomie.mascotas && roomie.mascotas !== undefined" class="tag no-pets">Sin mascotas</span>
+              <span *ngIf="roomie.visitas_frecuentes" class="tag visits">Visitas frecuentes</span>
+              <span *ngIf="!roomie.visitas_frecuentes && roomie.visitas_frecuentes !== undefined" class="tag no-visits">Sin visitas frecuentes</span>
+            </div>
+
+            <!-- Intereses (máximo 3) -->
+            <div *ngIf="roomie.intereses && roomie.intereses.length > 0" class="intereses">
+              <span class="label">INTERESES:</span>
+              <span *ngFor="let interes of roomie.intereses.slice(0, 3); let last = last" class="interes">
+                {{ interes.nombre }}{{ !last ? ', ' : '' }}
+              </span>
+              <span *ngIf="roomie.intereses.length > 3" class="mas-intereses">
+                y {{ roomie.intereses.length - 3 }} más...
+              </span>
+            </div>
+          </div>
+          
+          <div class="roomie-actions">
+            <button 
+              (click)="viewDetails(roomie)"
+              class="ver-mas-btn">
+              VER MÁS
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

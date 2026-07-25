@@ -1,0 +1,358 @@
+<div class="gestion-detalle-container">
+  <div class="header-section">
+    <button class="btn-back" (click)="volver()">
+      ← Volver a Mis Propiedades
+    </button>
+    <h2>Gestionar Propiedad</h2>
+  </div>
+
+  <div *ngIf="loading" class="loading">
+    <p>Cargando información de la propiedad...</p>
+  </div>
+
+  <div *ngIf="!loading && propiedad" class="content-container">
+    
+    <!-- Sección de Información Básica -->
+    <div class="info-section">
+      <div class="info-header">
+        <h3>{{ propiedad.titulo }}</h3>
+        <div class="status-indicator">
+          <span class="status-badge" [class.available]="propiedad.disponible">
+            {{ propiedad.disponible ? 'Disponible' : 'No disponible' }}
+          </span>
+        </div>
+      </div>
+      
+      <div class="property-summary">
+        <div class="summary-item">
+          <span class="label">Tipo:</span>
+          <span class="value">{{ propiedad.tipo | titlecase }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Precio:</span>
+          <span class="value">${{ propiedad.precio_mensual }}/mes</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Ubicación:</span>
+          <span class="value"> {{ propiedad.ciudad }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Habitaciones:</span>
+          <span class="value">{{ propiedad.habitaciones_disponibles }} disponibles</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Gestión de Disponibilidad -->
+    <div class="management-section">
+      <h4>🔧 Gestión de Disponibilidad</h4>
+      
+      <div class="availability-controls">
+        <div class="control-group">
+          <label class="toggle-label">
+            <span>Estado de la propiedad:</span>
+            <div class="toggle-switch">
+              <input 
+                type="checkbox" 
+                id="disponible-toggle"
+                [(ngModel)]="propiedadEditada.disponible"
+                (change)="onCambiarDisponibilidad()">
+              <label for="disponible-toggle" class="toggle-slider">
+                <span class="toggle-text">
+                  {{ propiedadEditada.disponible ? 'Disponible' : 'No disponible' }}
+                </span>
+              </label>
+            </div>
+          </label>
+        </div>
+
+  <div class="control-group" *ngIf="propiedadEditada.disponible">
+          <label for="fecha-disponibilidad">Fecha de disponibilidad:</label>
+          <input 
+            type="date" 
+            id="fecha-disponibilidad"
+            [(ngModel)]="propiedadEditada.fecha_disponibilidad"
+            (change)="onCambiarFechaDisponibilidad()">
+        </div>
+
+        <div class="control-group">
+          <label for="habitaciones-disponibles">Habitaciones disponibles:</label>
+          <input 
+            type="number" 
+            id="habitaciones-disponibles"
+            [(ngModel)]="propiedadEditada.habitaciones_disponibles"
+            min="0"
+            (change)="onCambiarHabitaciones()">
+        </div>
+      </div>
+
+      <div class="availability-actions">
+        <button 
+          class="btn btn-primary" 
+          (click)="guardarCambiosDisponibilidad()"
+          [disabled]="!hayCambiosDisponibilidad">
+           Guardar Cambios de Disponibilidad
+        </button>
+      </div>
+    </div>
+
+    <!-- Sección de Gestión de Información -->
+    <div class="management-section">
+      <h4> Gestión de Información</h4>
+      
+      <div class="info-actions">
+        <button 
+          class="btn btn-secondary" 
+          (click)="toggleEditarInformacion()"
+          [class.active]="mostrandoFormularioEdicion">
+          {{ mostrandoFormularioEdicion ? ' Cancelar Edición' : ' Editar Información' }}
+        </button>
+      </div>
+
+      <!-- Formulario de Edición -->
+      <div class="edit-form" *ngIf="mostrandoFormularioEdicion">
+        <form (ngSubmit)="guardarCambiosInformacion()">
+          
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label for="titulo-edit">Título de la Propiedad *</label>
+              <input 
+                type="text" 
+                id="titulo-edit" 
+                [(ngModel)]="propiedadEditada.titulo" 
+                name="titulo"
+                required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group full-width">
+              <label for="descripcion-edit">Descripción *</label>
+              <textarea 
+                id="descripcion-edit" 
+                [(ngModel)]="propiedadEditada.descripcion" 
+                name="descripcion"
+                rows="4"
+                required></textarea>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="tipo-edit">Tipo de Propiedad *</label>
+              <select id="tipo-edit" [(ngModel)]="propiedadEditada.tipo" name="tipo" required>
+                <option value="cuarto">Cuarto</option>
+                <option value="departamento">Departamento</option>
+                <option value="casa">Casa</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="precio-edit">Precio Mensual ($) *</label>
+              <input 
+                type="number" 
+                id="precio-edit" 
+                [(ngModel)]="propiedadEditada.precio_mensual" 
+                name="precio_mensual"
+                min="0"
+                required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ciudad-edit">Ciudad *</label>
+              <input 
+                type="text" 
+                id="ciudad-edit" 
+                [(ngModel)]="propiedadEditada.ciudad" 
+                name="ciudad"
+                required>
+            </div>
+
+            <div class="form-group">
+              <label for="direccion-edit">Dirección *</label>
+              <input 
+                type="text" 
+                id="direccion-edit" 
+                [(ngModel)]="propiedadEditada.direccion" 
+                name="direccion"
+                required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="servicios-edit">Servicios Incluidos</label>
+              <input 
+                type="text" 
+                id="servicios-edit" 
+                [(ngModel)]="propiedadEditada.servicios" 
+                name="servicios"
+                placeholder="Agua, luz, internet, etc.">
+            </div>
+          </div>
+
+          <div class="form-row checkbox-group">
+            <div class="checkbox-item">
+              <input 
+                type="checkbox" 
+                id="amueblado-edit" 
+                [(ngModel)]="propiedadEditada.amueblado" 
+                name="amueblado">
+              <label for="amueblado-edit">Amueblado</label>
+            </div>
+
+            <div class="checkbox-item">
+              <input 
+                type="checkbox" 
+                id="mascotas-edit" 
+                [(ngModel)]="propiedadEditada.mascotas_permitidas" 
+                name="mascotas_permitidas">
+              <label for="mascotas-edit">Mascotas Permitidas</label>
+            </div>
+
+            <div class="checkbox-item">
+              <input 
+                type="checkbox" 
+                id="fumadores-edit" 
+                [(ngModel)]="propiedadEditada.fumadores_permitidos" 
+                name="fumadores_permitidos">
+              <label for="fumadores-edit">Fumadores Permitidos</label>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" (click)="toggleEditarInformacion()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn btn-primary">
+               Guardar Cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sección de Gestión de Fotos -->
+    <div class="management-section">
+      <h4>📸 Gestión de Fotos</h4>
+      
+      <!-- Fotos actuales -->
+      <div class="fotos-actuales" *ngIf="propiedad.fotos && propiedad.fotos.length > 0">
+        <h5>Fotos actuales ({{ propiedad.fotos.length }})</h5>
+        <div class="fotos-grid">
+          <div *ngFor="let foto of propiedad.fotos" class="foto-item">
+            <img [src]="foto.imagen" [alt]="foto.descripcion || 'Foto de la propiedad'" class="foto-thumbnail">
+            <div class="foto-overlay">
+              <button 
+                class="btn-foto btn-principal" 
+                (click)="marcarComoPrincipal(foto)"
+                [class.active]="foto.principal"
+                [title]="foto.principal ? 'Foto principal' : 'Marcar como principal'">
+                <i class="fas fa-star"></i>
+              </button>
+              <button 
+                class="btn-foto btn-eliminar" 
+                (click)="eliminarFoto(foto)"
+                title="Eliminar foto">
+                <i class="fas fa-trash"></i>
+              </button>
+            </div>
+            <div class="foto-info" *ngIf="foto.principal">
+              <span class="badge-principal">Principal</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sin fotos -->
+      <div class="sin-fotos" *ngIf="!propiedad.fotos || propiedad.fotos.length === 0">
+        <p>📷 No hay fotos de esta propiedad</p>
+      </div>
+
+      <!-- Subir nuevas fotos -->
+      <div class="subir-fotos-section">
+        <h5>Agregar nuevas fotos</h5>
+        
+        <div class="upload-area">
+          <input 
+            type="file" 
+            id="fotos-input"
+            accept="image/*" 
+            multiple
+            (change)="onFotosSeleccionadas($event)"
+            class="file-input"
+            #fileInput>
+          
+          <button 
+            type="button" 
+            class="btn-upload" 
+            (click)="fileInput.click()"
+            [disabled]="subiendoFoto">
+            <i class="fas fa-camera"></i>
+            {{ subiendoFoto ? 'Subiendo...' : 'Seleccionar Fotos' }}
+          </button>
+          
+          <span class="upload-hint">Máximo 5MB por foto. Formatos: JPG, PNG, WEBP</span>
+        </div>
+
+        <!-- Preview de fotos seleccionadas -->
+        <div class="fotos-preview" *ngIf="fotosPreview.length > 0">
+          <h6>Fotos seleccionadas ({{ fotosPreview.length }})</h6>
+          <div class="preview-grid">
+            <div *ngFor="let preview of fotosPreview" class="preview-item">
+              <img [src]="preview.url" alt="Preview">
+            </div>
+          </div>
+          
+          <div class="preview-actions">
+            <button 
+              class="btn btn-secondary" 
+              (click)="cancelarSeleccionFotos()"
+              [disabled]="subiendoFoto">
+              Cancelar
+            </button>
+            <button 
+              class="btn btn-primary" 
+              (click)="subirFotos()"
+              [disabled]="subiendoFoto">
+              <i class="fas fa-upload"></i>
+              {{ subiendoFoto ? 'Subiendo...' : 'Subir Fotos' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección de Estadísticas -->
+    <div class="management-section">
+      <h4> Estadísticas</h4>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">{{ propiedad.vistas || 0 }}</span>
+          <span class="stat-label">Vistas</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ propiedad.solicitudes || 0 }}</span>
+          <span class="stat-label">Solicitudes</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">{{ propiedad.dias_publicada || 0 }}</span>
+          <span class="stat-label">Días Publicada</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Mensajes de estado -->
+  <div *ngIf="mensaje" class="mensaje" [class]="mensaje.tipo">
+    {{ mensaje.texto }}
+  </div>
+
+  <div *ngIf="!loading && !propiedad" class="error">
+    <p> No se pudo cargar la información de la propiedad.</p>
+    <button class="btn btn-primary" (click)="volver()">Volver</button>
+  </div>
+</div>

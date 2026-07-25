@@ -1,0 +1,218 @@
+<div class="signup-container">
+  <div class="signup-card">
+    <!-- Header con imagen y título -->
+    <div class="header">
+      <h1 class="welcome-title">¡REGÍSTRATE!</h1>
+      <div class="image-container">
+        <img src="/assets/convivencia.jpg" alt="Roomies" class="roomies-image">
+      </div>
+    </div>
+
+    <!-- Formulario de SignUp con scroll -->
+    <div class="form-container">
+      <form class="signup-form" (ngSubmit)="onSubmit()" #signupForm="ngForm" novalidate>
+        <!-- Switch de tipo de usuario -->
+        <div class="user-type-container">
+          <div class="user-type-switch">
+            <span class="switch-label" [class.active]="!isArrendador">Roomie</span>
+            <label class="switch">
+              <input type="checkbox" [(ngModel)]="isArrendador" name="userType" [disabled]="isLoading">
+              <span class="slider"></span>
+            </label>
+            <span class="switch-label" [class.active]="isArrendador">Arrendador</span>
+          </div>
+        </div>
+
+        <!-- Campo Nombre -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-user"></i>
+            </div>
+            <input
+              type="text"
+              placeholder="Nombre"
+              class="input-field"
+              [(ngModel)]="nombre"
+              name="nombre"
+              required
+              [disabled]="isLoading"
+              autocomplete="given-name"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Apellido -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-user"></i>
+            </div>
+            <input
+              type="text"
+              placeholder="Apellido"
+              class="input-field"
+              [(ngModel)]="apellido"
+              name="apellido"
+              required
+              [disabled]="isLoading"
+              autocomplete="family-name"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Usuario -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-user-circle"></i>
+            </div>
+            <input
+              type="text"
+              placeholder="Usuario"
+              class="input-field"
+              [(ngModel)]="username"
+              name="username"
+              required
+              [disabled]="isLoading"
+              autocomplete="username"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Fecha Nacimiento -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-calendar"></i>
+            </div>
+            <input
+              type="date"
+              placeholder="Fecha de Nacimiento"
+              class="input-field"
+              [(ngModel)]="fecha_nacimiento"
+              name="fecha_nacimiento"
+              required
+              [disabled]="isLoading"
+              [max]="getMaxDate()"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Teléfono -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-phone"></i>
+            </div>
+            <input
+              type="tel"
+              placeholder="Teléfono (10 dígitos)"
+              class="input-field"
+              [(ngModel)]="telefono"
+              name="telefono"
+              required
+              [disabled]="isLoading"
+              maxlength="10"
+              autocomplete="tel"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Ocupación -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-briefcase"></i>
+            </div>
+            <input
+              type="text"
+              placeholder="Ocupación"
+              class="input-field"
+              [(ngModel)]="ocupacion"
+              name="ocupacion"
+              required
+              [disabled]="isLoading"
+              autocomplete="organization-title"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Email -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <input
+              type="email"
+              placeholder="Correo electrónico"
+              class="input-field"
+              [(ngModel)]="email"
+              name="email"
+              required
+              [disabled]="isLoading"
+              autocomplete="email"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Password -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <input
+              type="password"
+              placeholder="Contraseña (mínimo 6 caracteres)"
+              class="input-field"
+              [(ngModel)]="password"
+              name="password"
+              required
+              [disabled]="isLoading"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Confirmar Password -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <input
+              type="password"
+              placeholder="Confirmar contraseña"
+              class="input-field"
+              [(ngModel)]="confirmPassword"
+              name="confirmPassword"
+              required
+              [disabled]="isLoading"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <!-- Botón Registrar -->
+        <button 
+          type="submit" 
+          class="signup-button" 
+          [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="spinner"></span>
+          } @else {
+            REGISTRARSE
+          }
+        </button>
+
+        <!-- Enlace de login -->
+        <div class="register-link">
+          <span class="register-text">¿Ya tienes cuenta?</span>
+          <a routerLink="/login" class="register-link-text">Iniciar Sesión</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

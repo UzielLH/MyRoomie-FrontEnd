@@ -1,0 +1,417 @@
+<div class="card-container">
+  <div class="card">
+    <!-- Franja superior con título -->
+    <div class="card-top">
+      <span class="card-title">ROOMIE</span>
+    </div>
+
+    <!-- Contenido principal con scroll -->
+    <div class="card-body">
+      <!-- Sección de perfil con foto -->
+      <div class="profile-section">
+        <!-- Imagen de perfil -->
+        <div class="profile-photo-container">
+          <img 
+            [src]="usuarioCompleto?.foto_principal || 'assets/Circulo.png'" 
+            alt="Foto de perfil" 
+            class="circle-img"
+          >
+          
+          <!-- Botón para cambiar foto -->
+          <div class="upload-photo-section">
+            <input 
+              type="file" 
+              #fileInput
+              (change)="onFileSelected($event)"
+              accept="image/*"
+              style="display: none"
+            >
+            <button 
+              class="btn-change-photo" 
+              (click)="fileInput.click()"
+              type="button"
+            >
+              <i class="fas fa-camera"></i> Cambiar foto
+            </button>
+            
+            <button 
+              *ngIf="selectedFile" 
+              class="btn-upload-photo"
+              (click)="subirFoto()"
+              [disabled]="subiendoFoto"
+              type="button"
+            >
+              {{ subiendoFoto ? 'Subiendo...' : 'Subir foto' }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Información del perfil -->
+        <div class="profile-info">
+          <div class="info-item">
+            <span class="info-label">Edad</span>
+            <span class="info-value">{{ edad || 'No especificada' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Nombre</span>
+            <span class="info-value">{{ usuarioCompleto?.nombre }} {{ usuarioCompleto?.apellido }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Ocupación</span>
+            <span class="info-value">{{ usuarioCompleto?.ocupacion || 'No especificada' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Email</span>
+            <span class="info-value">{{ usuarioCompleto?.email || 'No especificado' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Teléfono</span>
+            <span class="info-value">{{ usuarioCompleto?.telefono || 'No especificado' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sección de Navegación (solo para mi perfil) -->
+      <div class="section-container" *ngIf="esMiPerfil">
+        <h3 class="section-title">
+          <i class="fas fa-cog"></i> Gestión de Perfil
+        </h3>
+        
+        <div class="navigation-buttons">
+          <button class="btn btn-primary" (click)="irAMisSolicitudes()">
+            <i class="fas fa-paper-plane"></i> Mis Solicitudes
+          </button>
+          
+          <button class="btn btn-primary" (click)="irAHacerReview()">
+            <i class="fas fa-star"></i> Hacer Reviews
+          </button>
+          
+          <button class="btn btn-primary" (click)="irAMisReviews()">
+            <i class="fas fa-eye"></i> Ver Mis Reviews
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección de Intereses -->
+      <div class="section-container">
+        <h3 class="section-title">
+          <i class="fas fa-heart"></i> Mis Intereses
+        </h3>
+        
+        <div class="tags-container">
+          <span 
+            *ngFor="let interes of intereses" 
+            class="tag"
+          >
+            {{ interes.nombre }}
+            <button 
+              class="tag-remove" 
+              (click)="eliminarInteres(interes)"
+              type="button"
+              title="Eliminar"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </span>
+          
+          <span *ngIf="intereses.length === 0" class="empty-message">
+            No has agregado intereses aún. Agrega algunos para que otros roomies sepan qué te gusta.
+          </span>
+        </div>
+        
+        <div class="add-tag-container">
+          <input 
+            type="text" 
+            [(ngModel)]="nuevoInteres"
+            (keyup.enter)="agregarInteres()"
+            placeholder="Ej: Música, Cine, Deportes..."
+            class="tag-input"
+          >
+          <button 
+            class="btn-add-tag" 
+            (click)="agregarInteres()"
+            [disabled]="cargandoIntereses || !nuevoInteres.trim()"
+            type="button"
+          >
+            <i class="fas fa-plus"></i> {{ cargandoIntereses ? 'Agregando...' : 'Agregar' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Sección de Dealbreakers -->
+      <div class="section-container">
+        <h3 class="section-title">
+          <i class="fas fa-times-circle"></i> Dealbreakers
+        </h3>
+        <p class="section-subtitle">Cosas que no toleras en un compañero de cuarto</p>
+        
+        <div class="tags-container">
+          <span 
+            *ngFor="let dealbreaker of dealbreakers" 
+            class="tag tag-dealbreaker"
+          >
+            {{ dealbreaker.nombre }}
+            <button 
+              class="tag-remove" 
+              (click)="eliminarDealbreaker(dealbreaker)"
+              type="button"
+              title="Eliminar"
+            >
+              <i class="fas fa-times"></i>
+            </button>
+          </span>
+          
+          <span *ngIf="dealbreakers.length === 0" class="empty-message">
+            No has agregado dealbreakers. Agrega cosas que no toleras en un compañero.
+          </span>
+        </div>
+        
+        <div class="add-tag-container">
+          <input 
+            type="text" 
+            [(ngModel)]="nuevoDealbreaker"
+            (keyup.enter)="agregarDealbreaker()"
+            placeholder="Ej: Fumar, Mascotas, Ruido..."
+            class="tag-input"
+          >
+          <button 
+            class="btn-add-tag" 
+            (click)="agregarDealbreaker()"
+            [disabled]="cargandoDealbreakers || !nuevoDealbreaker.trim()"
+            type="button"
+          >
+            <i class="fas fa-plus"></i> {{ cargandoDealbreakers ? 'Agregando...' : 'Agregar' }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Formulario de Perfil Extendido -->
+      <div class="section-container">
+        <h3 class="section-title">
+          <i class="fas fa-user-cog"></i> Información de Perfil
+        </h3>
+        
+        <form class="perfil-form">
+          <!-- Presupuesto -->
+          <div class="form-section">
+            <h4 class="form-section-title">
+              <i class="fas fa-dollar-sign"></i> Presupuesto
+            </h4>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="presupuesto_min">Presupuesto Mínimo</label>
+                <input 
+                  type="number" 
+                  id="presupuesto_min"
+                  [(ngModel)]="perfilForm.presupuesto_min"
+                  name="presupuesto_min"
+                  placeholder="Ej: 3000"
+                  class="form-input"
+                  step="100"
+                  min="0"
+                >
+              </div>
+              <div class="form-group">
+                <label for="presupuesto_max">Presupuesto Máximo</label>
+                <input 
+                  type="number" 
+                  id="presupuesto_max"
+                  [(ngModel)]="perfilForm.presupuesto_max"
+                  name="presupuesto_max"
+                  placeholder="Ej: 8000"
+                  class="form-input"
+                  step="100"
+                  min="0"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Ubicación -->
+          <div class="form-section">
+            <h4 class="form-section-title">
+              <i class="fas fa-map-marker-alt"></i> Ubicación
+            </h4>
+            <div class="form-group">
+              <label for="zona_preferida">Zona Preferida</label>
+              <input 
+                type="text" 
+                id="zona_preferida"
+                [(ngModel)]="perfilForm.zona_preferida"
+                name="zona_preferida"
+                placeholder="Ej: Reforma, Centro..."
+                class="form-input"
+              >
+              <small class="form-help">Zona o colonias preferidas</small>
+            </div>
+          </div>
+
+          <!-- Estilo de Vida -->
+          <div class="form-section">
+            <h4 class="form-section-title">
+              <i class="fas fa-heart"></i> Estilo de Vida
+            </h4>
+            
+            <div class="form-row">
+              <div class="form-group-checkbox">
+                <input 
+                  type="checkbox" 
+                  id="fumador"
+                  [(ngModel)]="perfilForm.fumador"
+                  name="fumador"
+                  class="form-checkbox"
+                >
+                <label for="fumador">
+                  <i class="fas fa-smoking"></i> Soy fumador
+                </label>
+              </div>
+              
+              <div class="form-group-checkbox">
+                <input 
+                  type="checkbox" 
+                  id="mascotas"
+                  [(ngModel)]="perfilForm.mascotas"
+                  name="mascotas"
+                  class="form-checkbox"
+                >
+                <label for="mascotas">
+                  <i class="fas fa-paw"></i> Tengo mascotas
+                </label>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="horario_trabajo">Horario de Trabajo</label>
+              <input 
+                type="text" 
+                id="horario_trabajo"
+                [(ngModel)]="perfilForm.horario_trabajo"
+                name="horario_trabajo"
+                placeholder="Ej: 9am-5pm, nocturno, freelance"
+                class="form-input"
+              >
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="nivel_limpieza">Nivel de Limpieza</label>
+                <select 
+                  id="nivel_limpieza"
+                  [(ngModel)]="perfilForm.nivel_limpieza"
+                  name="nivel_limpieza"
+                  class="form-select"
+                >
+                  <option value="">Seleccionar...</option>
+                  <option value="muy_limpio">Muy limpio</option>
+                  <option value="limpio">Limpio</option>
+                  <option value="normal">Normal</option>
+                  <option value="relajado">Relajado</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="nivel_ruido">Nivel de Ruido</label>
+                <select 
+                  id="nivel_ruido"
+                  [(ngModel)]="perfilForm.nivel_ruido"
+                  name="nivel_ruido"
+                  class="form-select"
+                >
+                  <option value="">Seleccionar...</option>
+                  <option value="silencioso">Muy silencioso</option>
+                  <option value="tranquilo">Tranquilo</option>
+                  <option value="normal">Normal</option>
+                  <option value="ruidoso">Ruidoso</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sociabilidad -->
+          <div class="form-section">
+            <h4 class="form-section-title">
+              <i class="fas fa-users"></i> Sociabilidad
+            </h4>
+            
+            <div class="form-group">
+              <label for="sociabilidad">Nivel de Sociabilidad</label>
+              <select 
+                id="sociabilidad"
+                [(ngModel)]="perfilForm.sociabilidad"
+                name="sociabilidad"
+                class="form-select"
+              >
+                <option value="">Seleccionar...</option>
+                <option value="introvertido">Introvertido</option>
+                <option value="equilibrado">Equilibrado</option>
+                <option value="extrovertido">Extrovertido</option>
+              </select>
+            </div>
+
+            <div class="form-group-checkbox">
+              <input 
+                type="checkbox" 
+                id="visitas_frecuentes"
+                [(ngModel)]="perfilForm.visitas_frecuentes"
+                name="visitas_frecuentes"
+                class="form-checkbox"
+              >
+              <label for="visitas_frecuentes">
+                <i class="fas fa-user-friends"></i> Recibo visitas frecuentemente
+              </label>
+            </div>
+          </div>
+
+          <!-- Biografía -->
+          <div class="form-section">
+            <h4 class="form-section-title">
+              <i class="fas fa-pen"></i> Sobre ti
+            </h4>
+            
+            <div class="form-group">
+              <label for="biografia">Biografía</label>
+              <textarea 
+                id="biografia"
+                [(ngModel)]="perfilForm.biografia"
+                name="biografia"
+                placeholder="Cuéntanos sobre ti, tus pasatiempos, qué buscas en un roomie..."
+                class="form-textarea"
+                rows="5"
+              ></textarea>
+              <small class="form-help">Ayuda a otros roomies a conocerte mejor</small>
+            </div>
+
+            <div class="form-group">
+              <label for="buscando_desde">Buscando desde</label>
+              <input 
+                type="date" 
+                id="buscando_desde"
+                [(ngModel)]="perfilForm.buscando_desde"
+                name="buscando_desde"
+                class="form-input"
+              >
+              <small class="form-help">¿Desde cuándo buscas cuarto?</small>
+            </div>
+          </div>
+
+          <!-- Botón de guardar -->
+          <div class="form-actions">
+            <button 
+              type="button"
+              class="btn btn-primary btn-save"
+              (click)="guardarPerfilExtendido()"
+              [disabled]="guardandoPerfil"
+            >
+              <i class="fas fa-save"></i> 
+              {{ guardandoPerfil ? 'Guardando...' : 'Guardar Cambios' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Imagen decorativa en la esquina inferior derecha -->
+    <img src="assets/Circulos.png" alt="Decoración" class="circles-img">
+
+  </div>
+</div>

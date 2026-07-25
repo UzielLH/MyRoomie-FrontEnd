@@ -1,0 +1,159 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2> Información Personal</h2>
+    <p class="subtitle">Información básica visible en tu perfil</p>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="personal-form">
+    
+    <!-- Gestión de Fotos -->
+    <section class="form-section">
+      <h3> Foto de Perfil</h3>
+      
+      <!-- Foto actual -->
+      <div class="current-photo" *ngIf="usuario?.foto_principal">
+        <img [src]="usuario?.foto_principal" alt="Foto actual" class="photo-preview">
+        <p>Foto actual</p>
+      </div>
+      
+      <!-- Área de subida de fotos -->
+      <div class="photo-upload-area" 
+           [class.drag-over]="isDragOver"
+           (dragover)="onDragOver($event)"
+           (dragleave)="onDragLeave($event)"
+           (drop)="onDrop($event)">
+        
+        <!-- Vista previa de foto seleccionada -->
+        <div *ngIf="fotoSeleccionada" class="photo-preview-container">
+          <img [src]="fotoSeleccionada.preview" alt="Vista previa" class="photo-preview">
+          <div class="photo-actions">
+            <button type="button" class="btn btn-primary" (click)="subirFoto()" [disabled]="subiendoFoto">
+              {{ subiendoFoto ? 'Subiendo...' : 'Subir Foto' }}
+            </button>
+            <button type="button" class="btn btn-secondary" (click)="cancelarFoto()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+        
+        <!-- Área de selección -->
+        <div *ngIf="!fotoSeleccionada" class="photo-select-area">
+          <div class="upload-icon"></div>
+          <p>Arrastra una foto aquí o haz clic para seleccionar</p>
+          <input type="file" 
+                 #fileInput 
+                 (change)="onFotoSeleccionada($event)" 
+                 accept="image/*" 
+                 style="display: none;">
+          <button type="button" class="btn btn-outline" (click)="fileInput.click()">
+            Seleccionar Foto
+          </button>
+        </div>
+      </div>
+      
+      <!-- Mensaje de estado -->
+      <div *ngIf="mensajeFoto" class="alert" [class]="tipoMensajeFoto">
+        {{ mensajeFoto }}
+      </div>
+      
+      <!-- Fotos adicionales -->
+      <div *ngIf="fotosAdicionales.length > 0" class="additional-photos">
+        <h4>Fotos adicionales</h4>
+        <div class="photos-grid">
+          <div *ngFor="let foto of fotosAdicionales" class="photo-item">
+            <img [src]="foto.imagen" alt="Foto adicional" class="photo-thumbnail">
+            <div class="photo-item-actions">
+              <button type="button" class="btn-icon" (click)="marcarComoPrincipal(foto.id)" title="Marcar como principal">
+                ⭐
+              </button>
+              <button type="button" class="btn-icon btn-danger" (click)="eliminarFoto(foto.id)" title="Eliminar">
+                🗑️
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <!-- Datos Básicos -->
+    <section class="form-section">
+      <h3>Datos Básicos</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nombre">Nombre *</label>
+          <input 
+            type="text" 
+            id="nombre" 
+            [(ngModel)]="datosPersonales.nombre" 
+            name="nombre"
+            required
+            placeholder="Tu nombre">
+        </div>
+
+        <div class="form-group">
+          <label for="apellido">Apellido *</label>
+          <input 
+            type="text" 
+            id="apellido" 
+            [(ngModel)]="datosPersonales.apellido" 
+            name="apellido"
+            required
+            placeholder="Tu apellido">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="telefono">Teléfono</label>
+          <input 
+            type="tel" 
+            id="telefono" 
+            [(ngModel)]="datosPersonales.telefono" 
+            name="telefono"
+            placeholder="+52 123 456 7890">
+        </div>
+
+        <div class="form-group">
+          <label for="fecha_nacimiento">Fecha de Nacimiento</label>
+          <input 
+            type="date" 
+            id="fecha_nacimiento" 
+            [(ngModel)]="datosPersonales.fecha_nacimiento" 
+            name="fecha_nacimiento">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="ocupacion">Ocupación</label>
+        <input 
+          type="text" 
+          id="ocupacion" 
+          [(ngModel)]="datosPersonales.ocupacion" 
+          name="ocupacion"
+          placeholder="Ej: Ingeniero, Profesor, Empresario">
+      </div>
+
+      <div class="form-group">
+        <label for="descripcion">Descripción Personal</label>
+        <textarea 
+          id="descripcion" 
+          [(ngModel)]="datosPersonales.descripcion" 
+          name="descripcion"
+          rows="4"
+          placeholder="Cuéntanos brevemente sobre ti..."></textarea>
+        <small class="help-text">Esta descripción aparecerá en tu perfil público</small>
+      </div>
+    </section>
+
+    <!-- Botones de Acción -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancelar()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary">
+        Guardar Cambios
+      </button>
+    </div>
+  </form>
+</div>

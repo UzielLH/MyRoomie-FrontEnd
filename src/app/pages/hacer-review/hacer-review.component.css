@@ -1,0 +1,468 @@
+.hacer-review-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffe8dc 100%);
+  min-height: 100vh;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  margin-left: 68px;
+  transition: margin-left 0.3s ease;
+}
+
+/* ==================== HEADER ==================== */
+
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+  position: relative;
+  padding: 40px 30px;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  border-radius: 25px;
+  box-shadow: 0 10px 40px rgba(255, 91, 75, 0.25);
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+.btn-back {
+  position: absolute;
+  left: 30px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 12px 24px;
+  background: white;
+  border: none;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #FF7F50;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+  z-index: 1;
+}
+
+.btn-back:hover {
+  background: #ffe8dc;
+  transform: translateY(-50%) translateX(-5px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.header h2 {
+  font-size: 2.5rem;
+  color: white;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  position: relative;
+  z-index: 1;
+}
+
+.header h2 i {
+  color: #FFD93D;
+}
+
+.subtitle {
+  color: white;
+  font-size: 1.1rem;
+  opacity: 0.95;
+  position: relative;
+  z-index: 1;
+}
+
+/* ==================== LOADING & ERROR ==================== */
+
+.loading-container,
+.error-container,
+.empty-container {
+  text-align: center;
+  padding: 60px 40px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 6px 25px rgba(255, 127, 80, 0.12);
+  border: 2px solid #ffe8dc;
+}
+
+.loading-container i,
+.error-container i,
+.empty-container i {
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+}
+
+.loading-container i {
+  color: #FF7F50;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.error-container i {
+  color: #FF5B4B;
+}
+
+.empty-container i {
+  color: #FFB347;
+}
+
+.empty-container h3 {
+  color: #FF5B4B;
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.empty-container p {
+  color: #666;
+  font-size: 1.1rem;
+}
+
+.btn-retry {
+  margin-top: 1.5rem;
+  padding: 14px 30px;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(255, 91, 75, 0.3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1rem;
+}
+
+.btn-retry:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 91, 75, 0.4);
+}
+
+/* ==================== PERSONAS GRID ==================== */
+
+.personas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 25px;
+  margin-bottom: 3rem;
+}
+
+.persona-card {
+  background: white;
+  border-radius: 20px;
+  padding: 1.5rem;
+  padding-top: 3.5rem;
+  box-shadow: 0 6px 25px rgba(255, 127, 80, 0.12);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #ffe8dc;
+}
+
+.persona-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 35px rgba(255, 127, 80, 0.2);
+  border-color: #FFB347;
+}
+
+.card-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  background: linear-gradient(135deg, #FFB347 0%, #FF7F50 100%);
+  color: white;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 2px 8px rgba(255, 127, 80, 0.3);
+  z-index: 10;
+}
+
+/* ==================== PERSONA INFO ==================== */
+
+.persona-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.persona-avatar {
+  flex-shrink: 0;
+}
+
+.avatar-placeholder {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  box-shadow: 0 4px 15px rgba(255, 127, 80, 0.3);
+}
+
+.persona-info h4 {
+  margin: 0 0 0.5rem 0;
+  color: #FF5B4B;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.rol-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  background: #ffe8dc;
+  color: #FF7F50;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  border: 1px solid #FFB347;
+}
+
+/* ==================== CARD BODY ==================== */
+
+.card-body {
+  margin-bottom: 1.5rem;
+}
+
+.info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 0;
+  color: #495057;
+  font-size: 0.95rem;
+}
+
+.info-item i {
+  color: #FF7F50;
+  width: 20px;
+  text-align: center;
+}
+
+.info-item.tipo-relacion {
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 2px solid #ffe8dc;
+  font-weight: 600;
+  color: #FF5B4B;
+}
+
+/* ==================== CARD FOOTER ==================== */
+
+.card-footer {
+  display: flex;
+  justify-content: stretch;
+}
+
+.btn-review {
+  flex: 1;
+  padding: 14px;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: 0 4px 15px rgba(255, 91, 75, 0.3);
+}
+
+.btn-review:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 20px rgba(255, 91, 75, 0.4);
+}
+
+/* ==================== ESTADÍSTICAS ==================== */
+
+.estadisticas-footer {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 25px;
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  box-shadow: 0 6px 25px rgba(255, 127, 80, 0.12);
+  text-align: center;
+  border: 2px solid #ffe8dc;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 20px;
+  background: linear-gradient(135deg, rgba(255, 127, 80, 0.05) 0%, rgba(255, 179, 71, 0.05) 100%);
+  border-radius: 15px;
+  border: 2px solid #ffe8dc;
+  transition: all 0.3s ease;
+}
+
+.stat:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 4px 15px rgba(255, 127, 80, 0.15);
+  border-color: #FFB347;
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #FF7F50;
+}
+
+.stat-label {
+  color: #666;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* ==================== ANIMACIONES ==================== */
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.persona-card {
+  animation: fadeInUp 0.5s ease;
+}
+
+/* ==================== RESPONSIVE ==================== */
+
+@media (max-width: 768px) {
+  .hacer-review-container {
+    margin-left: 0;
+    padding: 80px 15px 30px;
+  }
+
+  .header {
+    padding: 30px 20px;
+    border-radius: 20px;
+  }
+
+  .header h2 {
+    font-size: 2rem;
+  }
+  
+  .btn-back {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    margin-bottom: 1rem;
+    width: fit-content;
+  }
+
+  .btn-back:hover {
+    transform: translateX(-5px);
+  }
+
+  .personas-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .estadisticas-footer {
+    grid-template-columns: 1fr;
+    padding: 20px;
+  }
+
+  .stat {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hacer-review-container {
+    padding: 70px 10px 20px;
+  }
+
+  .header {
+    padding: 25px 15px;
+  }
+
+  .header h2 {
+    font-size: 1.7rem;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .subtitle {
+    font-size: 1rem;
+  }
+
+  .persona-card {
+    padding: 1.2rem;
+    padding-top: 3rem;
+  }
+
+  .avatar-placeholder {
+    width: 60px;
+    height: 60px;
+    font-size: 1.7rem;
+  }
+
+  .persona-info h4 {
+    font-size: 1.1rem;
+  }
+
+  .stat-number {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  .hacer-review-container {
+    padding: 25px 20px;
+  }
+
+  .header h2 {
+    font-size: 2.2rem;
+  }
+
+  .personas-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

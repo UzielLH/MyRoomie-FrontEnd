@@ -1,0 +1,72 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Header con imagen y título -->
+    <div class="header">
+      <h1 class="welcome-title">¡BIENVENIDO DE VUELTA!</h1>
+      <div class="image-container">
+        <img src="/assets/convivencia.jpg" alt="Roomies" class="roomies-image">
+      </div>
+    </div>
+
+    <!-- Formulario de login -->
+    <div class="form-container">
+      <form class="login-form" (ngSubmit)="onSubmit()" #loginForm="ngForm" novalidate>
+        <!-- Campo Usuario -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-user"></i>
+            </div>
+            <input
+              type="text"
+              placeholder="Usuario"
+              class="input-field"
+              [(ngModel)]="username"
+              name="username"
+              required
+              [disabled]="isLoading"
+              autocomplete="username"
+            />
+          </div>
+        </div>
+
+        <!-- Campo Password -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <div class="input-icon">
+              <i class="fas fa-lock"></i>
+            </div>
+            <input
+              type="password"
+              placeholder="Contraseña"
+              class="input-field"
+              [(ngModel)]="password"
+              name="password"
+              required
+              [disabled]="isLoading"
+              autocomplete="current-password"
+            />
+          </div>
+        </div>
+
+        <!-- Botón Ingresar -->
+        <button 
+          type="submit" 
+          class="login-button"
+          [disabled]="isLoading">
+          @if (isLoading) {
+            <span class="spinner"></span>
+          } @else {
+            INGRESAR
+          }
+        </button>
+
+        <!-- Enlace de registro -->
+        <div class="register-link">
+          <span class="register-text">¿No tienes una cuenta?</span>
+          <a routerLink="/signup" class="register-link-text">Regístrate aquí</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

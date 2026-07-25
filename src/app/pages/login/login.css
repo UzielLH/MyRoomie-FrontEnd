@@ -1,0 +1,379 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+  overflow-x: hidden;
+}
+
+.login-container {
+  height: 100vh;
+  width: 100vw;
+  background: linear-gradient(135deg, #fff5f0 0%, #ffe8dc 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  position: fixed;
+  top: 0;
+  left: 0;
+  overflow-y: auto;
+}
+
+.login-card {
+  background: white;
+  border-radius: 25px;
+  box-shadow: 0 15px 50px rgba(255, 91, 75, 0.2);
+  overflow: hidden;
+  width: 100%;
+  max-width: 450px;
+  animation: fadeInUp 0.6s ease;
+  border: 3px solid #ffe8dc;
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.header {
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  padding: 25px 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  animation: pulse 3s ease-in-out infinite;
+}
+
+.welcome-title {
+  color: white;
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 20px 0;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  letter-spacing: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.image-container {
+  background: white;
+  border-radius: 20px;
+  padding: 12px;
+  margin: 0 auto;
+  width: fit-content;
+  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+  position: relative;
+  z-index: 1;
+}
+
+.roomies-image {
+  width: 300px;
+  height: 160px;
+  border-radius: 15px;
+  object-fit: cover;
+  display: block;
+}
+
+.form-container {
+  padding: 35px 30px;
+  background: linear-gradient(to bottom, #ffffff 0%, #fff5f0 100%);
+}
+
+.login-form {
+  width: 100%;
+}
+
+.input-group {
+  margin-bottom: 22px;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: white;
+  border-radius: 15px;
+  border: 2px solid #ffe8dc;
+  padding: 14px 18px;
+  transition: all 0.3s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: #FF7F50;
+  box-shadow: 0 0 0 4px rgba(255, 127, 80, 0.1);
+  transform: translateY(-2px);
+}
+
+.input-icon {
+  margin-right: 14px;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  color: #FF7F50;
+  width: 20px;
+  justify-content: center;
+}
+
+.input-field {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 16px;
+  color: #333;
+  width: 100%;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+}
+
+.input-field::placeholder {
+  color: #aaa;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.login-button {
+  width: 100%;
+  background: linear-gradient(135deg, #FF7F50 0%, #FF5B4B 100%);
+  color: white;
+  border: none;
+  border-radius: 15px;
+  padding: 16px;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  margin-bottom: 22px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  box-shadow: 0 6px 20px rgba(255, 91, 75, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.login-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.login-button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.login-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255, 91, 75, 0.4);
+}
+
+.login-button:active {
+  transform: translateY(-1px);
+}
+
+.login-button:disabled {
+  background: linear-gradient(135deg, #ccc 0%, #999 100%);
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.register-link {
+  text-align: center;
+  font-size: 15px;
+  padding-top: 10px;
+  border-top: 2px solid #ffe8dc;
+}
+
+.register-text {
+  color: #666;
+  font-weight: 500;
+}
+
+.register-link-text {
+  color: #FF7F50;
+  text-decoration: none;
+  font-weight: 700;
+  transition: all 0.3s ease;
+  margin-left: 5px;
+}
+
+.register-link-text:hover {
+  color: #FF5B4B;
+  text-decoration: underline;
+}
+
+/* Loading spinner */
+.spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: white;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .login-container {
+    padding: 15px;
+  }
+  
+  .login-card {
+    max-width: 100%;
+  }
+  
+  .header {
+    padding: 20px 15px;
+  }
+  
+  .welcome-title {
+    font-size: 19px;
+    margin-bottom: 15px;
+  }
+  
+  .roomies-image {
+    width: 260px;
+    height: 140px;
+  }
+  
+  .form-container {
+    padding: 28px 22px;
+  }
+  
+  .input-wrapper {
+    padding: 12px 16px;
+  }
+  
+  .input-field {
+    font-size: 15px;
+  }
+  
+  .login-button {
+    padding: 14px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    border-radius: 20px;
+  }
+  
+  .header {
+    padding: 18px 12px;
+  }
+  
+  .welcome-title {
+    font-size: 17px;
+    letter-spacing: 0.5px;
+  }
+  
+  .roomies-image {
+    width: 220px;
+    height: 120px;
+  }
+  
+  .image-container {
+    padding: 10px;
+  }
+  
+  .form-container {
+    padding: 25px 18px;
+  }
+  
+  .input-wrapper {
+    padding: 11px 14px;
+  }
+  
+  .input-icon {
+    font-size: 16px;
+    margin-right: 12px;
+  }
+  
+  .input-field {
+    font-size: 14px;
+  }
+  
+  .login-button {
+    padding: 13px;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  
+  .register-link {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .roomies-image {
+    width: 200px;
+    height: 110px;
+  }
+  
+  .welcome-title {
+    font-size: 16px;
+  }
+}
+
+/* Landscape mobile */
+@media (max-height: 600px) and (orientation: landscape) {
+  .login-container {
+    padding: 10px;
+  }
+  
+  .header {
+    padding: 15px;
+  }
+  
+  .roomies-image {
+    width: 200px;
+    height: 100px;
+  }
+  
+  .form-container {
+    padding: 20px;
+  }
+  
+  .input-group {
+    margin-bottom: 15px;
+  }
+  
+  .login-button {
+    margin-bottom: 15px;
+  }
+}

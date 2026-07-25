@@ -1,0 +1,206 @@
+<div class="busqueda-container">
+  <!-- Header -->
+  <div class="header">
+    <h1>LISTA DE ARRENDADORES</h1>
+    <div class="search-bar">
+      <input 
+        type="text" 
+        placeholder="Buscar arrendadores..."
+        [(ngModel)]="searchTerm"
+        (input)="onSearchInput()"
+        class="search-input">
+      <span class="search-icon">🔍</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filters-section">
+    <div class="filter-toggle">
+      <button 
+        (click)="toggleFilters()" 
+        class="filter-btn">
+        Filtros {{ showFilters ? '▲' : '▼' }}
+      </button>
+    </div>
+    
+    <div class="filters" [class.show]="showFilters">
+      <!-- Filtros Generales -->
+      <div class="filter-group">
+        <label>Ubicación:</label>
+        <select [(ngModel)]="selectedLocation" (change)="onFilterChange()">
+          <option value="">Todas las ubicaciones</option>
+          <option value="oaxaca">Oaxaca de Juárez, México</option>
+          <option value="mexico">Ciudad de México</option>
+          <option value="guadalajara">Guadalajara, México</option>
+          <option value="monterrey">Monterrey, México</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>Calificación mínima:</label>
+        <select [(ngModel)]="minRating" (change)="onFilterChange()">
+          <option value="0">Cualquier calificación</option>
+          <option value="3">3 estrellas o más</option>
+          <option value="4">4 estrellas o más</option>
+          <option value="5">5 estrellas</option>
+        </select>
+      </div>
+
+      <!-- Filtros específicos para Arrendadores -->
+      <div class="filter-section-title">
+        <h3>Características del Arrendador</h3>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Internet incluido?:</label>
+        <select [(ngModel)]="filtroInternetIncluido" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí incluye internet</option>
+          <option value="no">No incluye internet</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Limpieza incluida?:</label>
+        <select [(ngModel)]="filtroLimpiezaIncluida" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí incluye limpieza</option>
+          <option value="no">No incluye limpieza</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Permite mascotas?:</label>
+        <select [(ngModel)]="filtroPermiteMascotas" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí permite mascotas</option>
+          <option value="no">No permite mascotas</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Permite fumadores?:</label>
+        <select [(ngModel)]="filtroPermiteFumadores" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí permite fumadores</option>
+          <option value="no">No permite fumadores</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Permite visitas?:</label>
+        <select [(ngModel)]="filtroPermiteVisitas" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí permite visitas</option>
+          <option value="no">No permite visitas</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Permite parejas?:</label>
+        <select [(ngModel)]="filtroPermiteParejas" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí permite parejas</option>
+          <option value="no">No permite parejas</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+        <label>¿Limpieza incluida?:</label>
+        <select [(ngModel)]="filtroLimpiezaIncluida" (change)="onFilterChange()">
+          <option value="">Sin preferencia</option>
+          <option value="si">Sí incluye limpieza</option>
+          <option value="no">No incluye limpieza</option>
+        </select>
+      </div>
+
+      <div class="filter-group">
+       
+      </div>
+    </div>
+  </div>
+
+  <!-- Lista de resultados -->
+  <div class="results-section">
+    <!-- Mensaje de carga -->
+    <div *ngIf="isLoading" class="loading-message">
+      <p>Cargando arrendadores...</p>
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="errorMessage && !isLoading" class="error-message">
+      <p>{{ errorMessage }}</p>
+      <button (click)="cargarArrendadores()" class="retry-btn">Reintentar</button>
+    </div>
+
+    <!-- Resultados -->
+    <div *ngIf="!isLoading && !errorMessage">
+      <div class="results-header">
+        <span>{{ filteredArrendadores.length }} Resultados Encontrados</span>
+      </div>
+
+      <div class="roomie-list">
+        <div 
+          *ngFor="let arrendador of filteredArrendadores" 
+          class="roomie-card"
+          [class.highlighted]="arrendador.highlighted">
+          
+          <div class="roomie-avatar">
+            <img [src]="arrendador.avatar" [alt]="arrendador.name">
+            <span *ngIf="arrendador.verificado" class="verificado-badge" title="Verificado">✓</span>
+          </div>
+          
+          <div class="roomie-info">
+            <h3>{{ arrendador.name }}</h3>
+            
+            <div class="location">
+              <span class="label">TIPO</span>
+              <span class="value">{{ getTipoArrendadorLabel(arrendador.tipo_arrendador) }}</span>
+            </div>
+            
+            <div class="rating">
+              <span *ngFor="let star of getStars(arrendador.rating)" 
+                    class="star" 
+                    [class.empty]="!star.full">
+              </span>
+              <span *ngIf="arrendador.rating === 0" class="sin-calificacion">Sin calificaciones aún</span>
+            </div>
+            
+            <!-- Información adicional -->
+            <div *ngIf="arrendador.propiedades_activas !== undefined" class="extra-info">
+            </div>
+
+            <div *ngIf="arrendador.tiempo_respuesta_promedio" class="extra-info">
+              <span class="info-label">Tiempo de respuesta:</span>
+              <span class="info-value">{{ arrendador.tiempo_respuesta_promedio }}</span>
+            </div>
+
+            <div *ngIf="arrendador.horario_silencio" class="extra-info">
+              <span class="info-label">Horario de silencio:</span>
+              <span class="info-value">{{ arrendador.horario_silencio }}</span>
+            </div>
+
+            <!-- Tags de características -->
+            <div class="tags">
+              <span *ngIf="arrendador.verificado" class="tag verified">Verificado</span>
+              <span *ngIf="arrendador.permite_mascotas" class="tag">Permite mascotas</span>
+              <span *ngIf="arrendador.permite_fumadores" class="tag">Permite fumadores</span>
+              <span *ngIf="arrendador.permite_visitas" class="tag">Permite visitas</span>
+              <span *ngIf="arrendador.permite_parejas" class="tag">Permite parejas</span>
+              <span *ngIf="arrendador.internet_incluido" class="tag">Internet incluido</span>
+              <span *ngIf="arrendador.limpieza_incluida" class="tag">Limpieza incluida</span>
+            </div>
+          </div>
+          
+          <div class="roomie-actions">
+            <button 
+              (click)="viewDetails(arrendador)"
+              class="ver-mas-btn">
+              VER MÁS
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

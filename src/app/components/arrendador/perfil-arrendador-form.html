@@ -1,0 +1,275 @@
+<div class="form-container">
+  <div class="form-header">
+    <h2> Perfil Profesional de Arrendador</h2>
+    <p class="subtitle">Información sobre tu gestión y preferencias como arrendador</p>
+  </div>
+
+  <form (ngSubmit)="onSubmit()" class="arrendador-form">
+    
+    <!-- Información Personal -->
+    <section class="form-section">
+      <h3> Información del Arrendador</h3>
+      
+      <div class="form-group">
+        <label for="biografia">Biografía</label>
+        <textarea 
+          id="biografia" 
+          [(ngModel)]="perfil.biografia!" 
+          name="biografia"
+          rows="4"
+          placeholder="Cuéntales a los inquilinos sobre ti, tu propiedad y qué tipo de ambiente ofreces..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipo_arrendador">Tipo de Arrendador</label>
+          <select id="tipo_arrendador" [(ngModel)]="perfil.tipo_arrendador!" name="tipo_arrendador">
+            <option value="propietario">Propietario</option>
+            <option value="inquilino_principal">Inquilino Principal</option>
+            <option value="administrador">Administrador</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="tiempo_respuesta_promedio">Tiempo de Respuesta</label>
+          <input 
+            type="text" 
+            id="tiempo_respuesta_promedio" 
+            [(ngModel)]="perfil.tiempo_respuesta_promedio!" 
+            name="tiempo_respuesta_promedio"
+            placeholder="Ej: Menos de 1 hora, 24 horas">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="disponibilidad_comunicacion">Disponibilidad de Comunicación</label>
+        <input 
+          type="text" 
+          id="disponibilidad_comunicacion" 
+          [(ngModel)]="perfil.disponibilidad_comunicacion!" 
+          name="disponibilidad_comunicacion"
+          placeholder="Ej: 9am-6pm, Solo WhatsApp, Fines de semana">
+      </div>
+    </section>
+
+    <!-- Preferencias de Inquilino -->
+    <section class="form-section">
+      <h3> Preferencias de Inquilino</h3>
+      
+      <div class="form-group">
+        <label for="preferencia_genero">Preferencia de Género</label>
+        <select id="preferencia_genero" [(ngModel)]="perfil.preferencia_genero!" name="preferencia_genero">
+          <option value="sin_preferencia">Sin preferencia</option>
+          <option value="hombres">Solo hombres</option>
+          <option value="mujeres">Solo mujeres</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="edad_minima_inquilino">Edad Mínima del Inquilino</label>
+          <input 
+            type="number" 
+            id="edad_minima_inquilino" 
+            [(ngModel)]="perfil.edad_minima_inquilino!" 
+            name="edad_minima_inquilino"
+            min="18"
+            placeholder="Ej: 18">
+        </div>
+
+        <div class="form-group">
+          <label for="edad_maxima_inquilino">Edad Máxima del Inquilino</label>
+          <input 
+            type="number" 
+            id="edad_maxima_inquilino" 
+            [(ngModel)]="perfil.edad_maxima_inquilino!" 
+            name="edad_maxima_inquilino"
+            min="18"
+            placeholder="Ej: 50">
+        </div>
+      </div>
+    </section>
+
+    <!-- Reglas de la Propiedad -->
+    <section class="form-section">
+      <h3> Reglas de la Propiedad</h3>
+      
+      <div class="checkbox-grid">
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="permite_mascotas" 
+            [(ngModel)]="perfil.permite_mascotas!" 
+            name="permite_mascotas">
+          <label for="permite_mascotas">Permite Mascotas</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="permite_fumadores" 
+            [(ngModel)]="perfil.permite_fumadores!" 
+            name="permite_fumadores">
+          <label for="permite_fumadores">Permite Fumadores</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="permite_visitas" 
+            [(ngModel)]="perfil.permite_visitas!" 
+            name="permite_visitas">
+          <label for="permite_visitas">Permite Visitas</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="permite_parejas" 
+            [(ngModel)]="perfil.permite_parejas!" 
+            name="permite_parejas">
+          <label for="permite_parejas">Permite Parejas</label>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="horario_silencio">Horario de Silencio</label>
+          <input 
+            type="text" 
+            id="horario_silencio" 
+            [(ngModel)]="perfil.horario_silencio!" 
+            name="horario_silencio"
+            placeholder="Ej: 10pm - 8am">
+        </div>
+
+        <div class="form-group">
+          <label for="flexible_en_reglas">Flexibilidad en Reglas</label>
+          <select id="flexible_en_reglas" [(ngModel)]="perfil.flexible_en_reglas!" name="flexible_en_reglas">
+            <option value="muy_flexible">Muy flexible</option>
+            <option value="flexible">Flexible</option>
+            <option value="estricto">Estricto</option>
+            <option value="muy_estricto">Muy estricto</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Estilo de Gestión -->
+    <section class="form-section">
+      <h3> Estilo de Gestión</h3>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nivel_involvement">Nivel de Involucramiento</label>
+          <select id="nivel_involvement" [(ngModel)]="perfil.nivel_involvement!" name="nivel_involvement">
+            <option value="muy_presente">Muy presente</option>
+            <option value="presente">Presente</option>
+            <option value="distante">Distante</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="estilo_resolucion_conflictos">Resolución de Conflictos</label>
+          <select id="estilo_resolucion_conflictos" [(ngModel)]="perfil.estilo_resolucion_conflictos!" name="estilo_resolucion_conflictos">
+            <option value="directo">Directo</option>
+            <option value="mediador">Mediador</option>
+            <option value="formal">Formal</option>
+            <option value="colaborativo">Colaborativo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="preferencia_duracion_contrato">Duración de Contrato Preferida</label>
+        <select id="preferencia_duracion_contrato" [(ngModel)]="perfil.preferencia_duracion_contrato!" name="preferencia_duracion_contrato">
+          <option value="corto_plazo">Corto plazo (1-6 meses)</option>
+          <option value="mediano_plazo">Mediano plazo (6-12 meses)</option>
+          <option value="largo_plazo">Largo plazo (12+ meses)</option>
+          <option value="sin_preferencia">Sin preferencia</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Políticas -->
+    <section class="form-section">
+      <h3> Políticas</h3>
+      
+      <div class="form-group">
+        <label for="politica_deposito">Política de Depósito</label>
+        <textarea 
+          id="politica_deposito" 
+          [(ngModel)]="perfil.politica_deposito!" 
+          name="politica_deposito"
+          rows="3"
+          placeholder="Describe tu política de depósito: monto, condiciones de devolución, etc."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="politica_mantenimiento">Política de Mantenimiento</label>
+        <textarea 
+          id="politica_mantenimiento" 
+          [(ngModel)]="perfil.politica_mantenimiento!" 
+          name="politica_mantenimiento"
+          rows="3"
+          placeholder="Describe cómo manejas el mantenimiento: tiempo de respuesta, responsabilidades, etc."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="politica_visitas_inspeccion">Política de Visitas de Inspección</label>
+        <input 
+          type="text" 
+          id="politica_visitas_inspeccion" 
+          [(ngModel)]="perfil.politica_visitas_inspeccion!" 
+          name="politica_visitas_inspeccion"
+          placeholder="Ej: Mensual con aviso, Solo emergencias, Trimestral">
+      </div>
+    </section>
+
+    <!-- Expectativas y Valores -->
+    <section class="form-section">
+      <h3> Expectativas y Valores</h3>
+      
+      <div class="form-group">
+        <label for="expectativas_inquilino">Expectativas del Inquilino Ideal</label>
+        <textarea 
+          id="expectativas_inquilino" 
+          [(ngModel)]="perfil.expectativas_inquilino!" 
+          name="expectativas_inquilino"
+          rows="3"
+          placeholder="Describe qué buscas en un inquilino ideal..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="valores_importantes">Valores Importantes</label>
+        <textarea 
+          id="valores_importantes" 
+          [(ngModel)]="perfil.valores_importantes!" 
+          name="valores_importantes"
+          rows="3"
+          placeholder="¿Qué valores consideras importantes? (puntualidad, limpieza, respeto, etc.)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="dealbreakers_arrendador" class="warning-label"> Dealbreakers (No Tolero)</label>
+        <textarea 
+          id="dealbreakers_arrendador" 
+          [(ngModel)]="perfil.dealbreakers_arrendador!" 
+          name="dealbreakers_arrendador"
+          rows="3"
+          placeholder="¿Qué cosas definitivamente NO toleras en un inquilino?"></textarea>
+        <small class="help-text">Sé claro sobre lo que no aceptas para evitar problemas futuros</small>
+      </div>
+    </section>
+
+    <!-- Botones de Acción -->
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancelar()">
+        Cancelar
+      </button>
+      <button type="submit" class="btn btn-primary">
+        Guardar Cambios
+      </button>
+    </div>
+  </form>
+</div>

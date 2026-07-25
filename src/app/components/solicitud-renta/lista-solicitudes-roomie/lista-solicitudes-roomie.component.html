@@ -1,0 +1,417 @@
+<!-- Lista de Solicitudes de Roomie -->
+<div class="solicitudes-container">
+  
+  <!-- Header -->
+  <div class="header-section">
+    <div class="title-section">
+      <h1>
+        <i class="fas fa-paper-plane"></i>
+        Mis Solicitudes de Renta
+      </h1>
+      <p class="subtitle">Gestiona y da seguimiento a todas tus solicitudes enviadas</p>
+    </div>
+    
+    <!-- Estadísticas -->
+    <div class="estadisticas-grid" *ngIf="estadisticas">
+      <div class="stat-card total">
+        <div class="stat-icon">
+          <i class="fas fa-paper-plane"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-number">{{ estadisticas.total_enviadas }}</span>
+          <span class="stat-label">Total Enviadas</span>
+        </div>
+      </div>
+      
+      <div class="stat-card pendientes">
+        <div class="stat-icon">
+          <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-number">{{ estadisticas.pendientes }}</span>
+          <span class="stat-label">Pendientes</span>
+        </div>
+      </div>
+      
+      <div class="stat-card aceptadas">
+        <div class="stat-icon">
+          <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-number">{{ estadisticas.aceptadas }}</span>
+          <span class="stat-label">Aceptadas</span>
+        </div>
+      </div>
+      
+      <div class="stat-card rechazadas">
+        <div class="stat-icon">
+          <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-content">
+          <span class="stat-number">{{ estadisticas.rechazadas }}</span>
+          <span class="stat-label">Rechazadas</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros-section">
+    <div class="filtros-header">
+      <button class="btn-filtros" (click)="mostrarFiltros = !mostrarFiltros">
+        <i class="fas fa-filter"></i>
+        Filtros
+        <i class="fas fa-chevron-down" [class.rotated]="mostrarFiltros"></i>
+      </button>
+      
+      <div class="filtros-activos" *ngIf="hayFiltrosActivos()">
+        <span class="badge-filtro">Filtros aplicados</span>
+        <button class="btn-limpiar" (click)="limpiarFiltros()">
+          <i class="fas fa-times"></i>
+          Limpiar
+        </button>
+      </div>
+    </div>
+    
+    <div class="filtros-content" [class.show]="mostrarFiltros">
+      <div class="filtros-grid">
+        <div class="filtro-group">
+          <label for="filtroEstado">Estado</label>
+          <select id="filtroEstado" [(ngModel)]="filtros.estado" class="form-control">
+            <option *ngFor="let opcion of opcionesEstado" [value]="opcion.valor">
+              {{ opcion.texto }}
+            </option>
+          </select>
+        </div>
+        
+        <div class="filtro-group">
+          <label for="filtroOrden">Ordenar por</label>
+          <select id="filtroOrden" [(ngModel)]="filtros.ordenar_por" class="form-control">
+            <option *ngFor="let opcion of opcionesOrden" [value]="opcion.valor">
+              {{ opcion.texto }}
+            </option>
+          </select>
+        </div>
+        
+        <div class="filtro-group">
+          <label for="filtroDir">Dirección</label>
+          <select id="filtroDir" [(ngModel)]="filtros.orden" class="form-control">
+            <option value="desc">Más reciente</option>
+            <option value="asc">Más antiguo</option>
+          </select>
+        </div>
+        
+        <div class="filtro-actions">
+          <button class="btn btn-primary" (click)="aplicarFiltros()">
+            <i class="fas fa-search"></i>
+            Aplicar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-section" *ngIf="cargando">
+    <div class="loading-spinner">
+      <i class="fas fa-spinner fa-spin"></i>
+      <p>Cargando solicitudes...</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div class="error-section" *ngIf="errorMessage && !cargando">
+    <div class="error-card">
+      <i class="fas fa-exclamation-triangle"></i>
+      <h3>Error al cargar solicitudes</h3>
+      <p>{{ errorMessage }}</p>
+      <button class="btn btn-primary" (click)="cargarSolicitudes()">
+        <i class="fas fa-refresh"></i>
+        Reintentar
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista de Solicitudes -->
+  <div class="solicitudes-list" *ngIf="!cargando && !errorMessage">
+    
+    <!-- Sin solicitudes -->
+    <div class="empty-state" *ngIf="solicitudes.length === 0">
+      <div class="empty-icon">
+        <i class="fas fa-paper-plane"></i>
+      </div>
+      <h3>No tienes solicitudes</h3>
+      <p>Cuando envíes solicitudes de renta a arrendadores, aparecerán aquí.</p>
+      <button class="btn btn-primary" routerLink="/arrendadores">
+        <i class="fas fa-search"></i>
+        Buscar Arrendadores
+      </button>
+    </div>
+
+    <!-- Solicitudes -->
+    <div class="solicitudes-grid" *ngIf="solicitudes.length > 0">
+      <div class="solicitud-card" *ngFor="let solicitud of solicitudes">
+        
+        <!-- Header de la tarjeta -->
+        <div class="card-header">
+          <div class="arrendador-info">
+            <div class="arrendador-avatar">
+              <img [src]="solicitud.arrendador?.foto_principal || '/assets/default-avatar.png'" 
+                   [alt]="solicitud.arrendador?.nombre">
+            </div>
+            <div class="arrendador-datos">
+              <h3>{{ solicitud.arrendador?.nombre }} {{ solicitud.arrendador?.apellido }}</h3>
+              <div class="rating" *ngIf="solicitud.arrendador?.promedio_calificacion">
+                <span class="stars">
+                  <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]; let i = index" 
+                     [class.filled]="i < solicitud.arrendador?.promedio_calificacion!"></i>
+                </span>
+                <span class="rating-text">{{ solicitud.arrendador?.promedio_calificacion | number:'1.1-1' }}</span>
+              </div>
+            </div>
+          </div>
+          
+          <div class="estado-badge" [ngClass]="getEstadoClase(solicitud.estado)">
+            <i [class]="getEstadoIcono(solicitud.estado)"></i>
+            {{ solicitudService.formatearEstado(solicitud.estado) }}
+          </div>
+        </div>
+
+        <!-- Contenido de la tarjeta -->
+        <div class="card-content">
+          
+          <!-- Información de la habitación -->
+          <div class="habitacion-info" *ngIf="solicitud.habitacion">
+            <h4>
+              <i class="fas fa-bed"></i>
+              {{ solicitud.habitacion.nombre }}
+            </h4>
+            <div class="habitacion-details">
+              <span class="precio">{{ formatearPrecio(solicitud.habitacion.precio) }}/mes</span>
+              <div class="features">
+                <span *ngIf="solicitud.habitacion.metros_cuadrados">{{ solicitud.habitacion.metros_cuadrados }}m²</span>
+                <span *ngIf="solicitud.habitacion.amueblada">Amueblada</span>
+                <span *ngIf="solicitud.habitacion.bano_privado">Baño privado</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Detalles de la solicitud -->
+          <div class="solicitud-details">
+            <div class="detail-row">
+              <span class="label">
+                <i class="fas fa-calendar-alt"></i>
+                Fecha de inicio:
+              </span>
+              <span class="value">{{ formatearFechaCompleta(solicitud.fecha_inicio_deseada) }}</span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="label">
+                <i class="fas fa-clock"></i>
+                Duración:
+              </span>
+              <span class="value">{{ getDuracionTexto(solicitud.duracion_meses) }}</span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="label">
+                <i class="fas fa-dollar-sign"></i>
+                Presupuesto ofrecido:
+              </span>
+              <span class="value precio-ofrecido">{{ formatearPrecio(solicitud.presupuesto_ofrecido) }}/mes</span>
+            </div>
+            
+            <div class="detail-row">
+              <span class="label">
+                <i class="fas fa-paper-plane"></i>
+                Enviada:
+              </span>
+              <span class="value">{{ calcularTiempoTranscurrido(solicitud.fecha_creacion) }}</span>
+            </div>
+          </div>
+
+          <!-- Mensaje de respuesta (si existe) -->
+          <div class="respuesta-mensaje" *ngIf="solicitud.mensaje_respuesta && solicitud.estado !== 'pendiente'">
+            <div class="mensaje-header">
+              <i class="fas fa-comment"></i>
+              <span>Respuesta del arrendador:</span>
+            </div>
+            <p class="mensaje-texto">{{ solicitud.mensaje_respuesta }}</p>
+            <small class="mensaje-fecha" *ngIf="solicitud.fecha_respuesta">
+              {{ formatearFecha(solicitud.fecha_respuesta) }}
+            </small>
+          </div>
+        </div>
+
+        <!-- Footer de la tarjeta -->
+        <div class="card-footer">
+          <button class="btn btn-outline" (click)="verDetalle(solicitud)">
+            <i class="fas fa-eye"></i>
+            Ver Detalle
+          </button>
+          
+          <!-- Botón Hacer Review (solo cuando el arrendador haya finalizado la renta) -->
+          <button class="btn btn-success" 
+                  *ngIf="solicitud.estado === 'aceptada'"
+                  (click)="irAHacerReview(solicitud)">
+            <i class="fas fa-star"></i>
+            Hacer Review
+          </button>
+          
+          <!-- Botón Cancelar (solo para solicitudes pendientes) -->
+          <button class="btn btn-danger" 
+                  *ngIf="solicitudService.puedeEditarSolicitud(solicitud)"
+                  (click)="cancelarSolicitud(solicitud)">
+            <i class="fas fa-ban"></i>
+            Cancelar
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Paginación -->
+    <div class="pagination-section" *ngIf="totalPaginas > 1">
+      <div class="pagination-info">
+        Mostrando {{ (paginaActual - 1) * (filtros.page_size || 10) + 1 }} - 
+        {{ Math.min(paginaActual * (filtros.page_size || 10), totalSolicitudes) }} 
+        de {{ totalSolicitudes }} solicitudes
+      </div>
+      
+      <div class="pagination-controls">
+        <button class="btn-page" 
+                [disabled]="paginaActual <= 1"
+                (click)="cambiarPagina(paginaActual - 1)">
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        
+        <button class="btn-page" 
+                *ngFor="let pagina of getPaginasVisibles()"
+                [class.active]="pagina === paginaActual"
+                (click)="cambiarPagina(pagina)">
+          {{ pagina }}
+        </button>
+        
+        <button class="btn-page" 
+                [disabled]="paginaActual >= totalPaginas"
+                (click)="cambiarPagina(paginaActual + 1)">
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Detalle -->
+<div class="modal-overlay" *ngIf="mostrarDetalle" (click)="cerrarDetalle()">
+  <div class="modal-container" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2 class="modal-title">
+        <i class="fas fa-info-circle"></i>
+        Detalle de Solicitud
+      </h2>
+      <button class="btn-close" (click)="cerrarDetalle()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    
+    <div class="modal-body" *ngIf="solicitudSeleccionada">
+      <!-- Contenido del detalle -->
+      <div class="detalle-section">
+        <h3>Información del Arrendador</h3>
+        <div class="arrendador-detalle">
+          <img [src]="solicitudSeleccionada.arrendador?.foto_principal || '/assets/default-avatar.png'" 
+               [alt]="solicitudSeleccionada.arrendador?.nombre">
+          <div>
+            <h4>{{ solicitudSeleccionada.arrendador?.nombre }} {{ solicitudSeleccionada.arrendador?.apellido }}</h4>
+            <div class="rating" *ngIf="solicitudSeleccionada.arrendador?.promedio_calificacion">
+              <span class="stars">
+                <i class="fas fa-star" *ngFor="let star of [1,2,3,4,5]; let i = index" 
+                   [class.filled]="i < solicitudSeleccionada.arrendador?.promedio_calificacion!"></i>
+              </span>
+              <span class="rating-text">{{ solicitudSeleccionada.arrendador?.promedio_calificacion | number:'1.1-1' }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="detalle-section" *ngIf="solicitudSeleccionada.habitacion">
+        <h3>Habitación Solicitada</h3>
+        <div class="habitacion-detalle">
+          <h4>{{ solicitudSeleccionada.habitacion.nombre }}</h4>
+          <p class="precio-grande">{{ formatearPrecio(solicitudSeleccionada.habitacion.precio) }}/mes</p>
+          <div class="caracteristicas">
+            <span *ngIf="solicitudSeleccionada.habitacion.metros_cuadrados">
+              <i class="fas fa-ruler-combined"></i>
+              {{ solicitudSeleccionada.habitacion.metros_cuadrados }}m²
+            </span>
+            <span *ngIf="solicitudSeleccionada.habitacion.amueblada">
+              <i class="fas fa-couch"></i>
+              Amueblada
+            </span>
+            <span *ngIf="solicitudSeleccionada.habitacion.bano_privado">
+              <i class="fas fa-bath"></i>
+              Baño privado
+            </span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="detalle-section">
+        <h3>Detalles de tu Solicitud</h3>
+        <div class="solicitud-detalle">
+          <div class="detalle-grid">
+            <div class="detalle-item">
+              <span class="label">Estado:</span>
+              <span class="value estado-badge" [ngClass]="getEstadoClase(solicitudSeleccionada.estado)">
+                <i [class]="getEstadoIcono(solicitudSeleccionada.estado)"></i>
+                {{ solicitudService.formatearEstado(solicitudSeleccionada.estado) }}
+              </span>
+            </div>
+            <div class="detalle-item">
+              <span class="label">Fecha de inicio deseada:</span>
+              <span class="value">{{ formatearFechaCompleta(solicitudSeleccionada.fecha_inicio_deseada) }}</span>
+            </div>
+            <div class="detalle-item">
+              <span class="label">Duración:</span>
+              <span class="value">{{ getDuracionTexto(solicitudSeleccionada.duracion_meses) }}</span>
+            </div>
+            <div class="detalle-item">
+              <span class="label">Presupuesto ofrecido:</span>
+              <span class="value precio-destacado">{{ formatearPrecio(solicitudSeleccionada.presupuesto_ofrecido) }}/mes</span>
+            </div>
+            <div class="detalle-item">
+              <span class="label">Enviada:</span>
+              <span class="value">{{ formatearFechaCompleta(solicitudSeleccionada.fecha_creacion) }}</span>
+            </div>
+          </div>
+          
+          <div class="mensaje-personal">
+            <h4>Tu mensaje personal:</h4>
+            <p>{{ solicitudSeleccionada.mensaje_personal }}</p>
+          </div>
+          
+          <div class="respuesta-arrendador" *ngIf="solicitudSeleccionada.mensaje_respuesta">
+            <h4>Respuesta del arrendador:</h4>
+            <p>{{ solicitudSeleccionada.mensaje_respuesta }}</p>
+            <small *ngIf="solicitudSeleccionada.fecha_respuesta">
+              Respondido el {{ formatearFechaCompleta(solicitudSeleccionada.fecha_respuesta) }}
+            </small>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="cerrarDetalle()">
+        Cerrar
+      </button>
+      <button class="btn btn-danger" 
+              *ngIf="solicitudSeleccionada && solicitudService.puedeEditarSolicitud(solicitudSeleccionada)"
+              (click)="cancelarSolicitud(solicitudSeleccionada); cerrarDetalle()">
+        <i class="fas fa-ban"></i>
+        Cancelar Solicitud
+      </button>
+    </div>
+  </div>
+</div>

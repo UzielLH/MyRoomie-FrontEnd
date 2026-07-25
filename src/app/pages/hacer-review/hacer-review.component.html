@@ -1,0 +1,117 @@
+<div class="hacer-review-container">
+  <!-- Header -->
+  <div class="header">
+    <button class="btn-back" (click)="volverAtras()">
+      <i class="fas fa-arrow-left"></i>
+      Volver
+    </button>
+    <h2>
+      <i class="fas fa-star"></i>
+      Hacer Reviews
+    </h2>
+    <p class="subtitle">Califica a las personas con las que has rentado</p>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-container" *ngIf="cargando">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Cargando...</p>
+  </div>
+
+  <!-- Error -->
+  <div class="error-container" *ngIf="errorMessage && !cargando">
+    <i class="fas fa-exclamation-triangle"></i>
+    <p>{{ errorMessage }}</p>
+    <button class="btn-retry" (click)="cargarRelacionesYReviews()">
+      <i class="fas fa-redo"></i>
+      Reintentar
+    </button>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-container" *ngIf="!cargando && !errorMessage && relacionesSinReview.length === 0">
+    <i class="fas fa-inbox"></i>
+    <h3>No hay personas para calificar</h3>
+    <p>Ya has hecho todas las reviews pendientes o aún no tienes rentas finalizadas.</p>
+  </div>
+
+  <!-- Lista de personas para calificar -->
+  <div class="personas-grid" *ngIf="!cargando && !errorMessage && relacionesSinReview.length > 0">
+    <div 
+      class="persona-card" 
+      *ngFor="let relacion of relacionesSinReview"
+      (click)="abrirFormulario(relacion)">
+      
+      <div class="card-badge">
+        <i class="fas fa-star"></i>
+        Pendiente
+      </div>
+
+      <div class="persona-header">
+        <div class="persona-avatar">
+          <div class="avatar-placeholder">
+            {{ getOtroUsuario(relacion).nombre.charAt(0) || 'U' }}
+          </div>
+        </div>
+        <div class="persona-info">
+          <h4>{{ getOtroUsuario(relacion).nombre }}</h4>
+          <span class="rol-badge">{{ getRolTexto(getOtroUsuario(relacion).rol) }}</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="info-item" *ngIf="relacion.propiedad_info">
+          <i class="fas fa-home"></i>
+          <span>{{ relacion.propiedad_info.titulo }}</span>
+        </div>
+        
+        <div class="info-item" *ngIf="relacion.propiedad_info && relacion.propiedad_info.ciudad">
+          <i class="fas fa-map-marker-alt"></i>
+          <span>{{ relacion.propiedad_info.ciudad }}</span>
+        </div>
+
+        <div class="info-item" *ngIf="relacion.fecha_fin">
+          <i class="fas fa-calendar-check"></i>
+          <span>Finalizada: {{ formatearFecha(relacion.fecha_fin) }}</span>
+        </div>
+
+        <div class="info-item tipo-relacion">
+          <i class="fas fa-handshake"></i>
+          <span>{{ relacion.tipo_relacion === 'renta_finalizada' ? 'Renta Finalizada' : relacion.tipo_relacion }}</span>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <button class="btn-review">
+          <i class="fas fa-star"></i>
+          Hacer Review
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Estadísticas -->
+  <div class="estadisticas-footer" *ngIf="!cargando && !errorMessage">
+    <div class="stat">
+      <span class="stat-number">{{ relaciones.length }}</span>
+      <span class="stat-label">Relaciones finalizadas</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ reviewsYaHechas.length }}</span>
+      <span class="stat-label">Reviews hechas</span>
+    </div>
+    <div class="stat">
+      <span class="stat-number">{{ relacionesSinReview.length }}</span>
+      <span class="stat-label">Reviews pendientes</span>
+    </div>
+  </div>
+</div>
+
+<!-- Formulario de review (modal) -->
+<app-review-form
+  [visible]="mostrarFormulario"
+  [usuarioACalificar]="usuarioSeleccionado"
+  [relacionInfo]="relacionSeleccionada"
+  (reviewCreated)="onReviewCreated($event)"
+  (closed)="cerrarFormulario()">
+</app-review-form>

@@ -1,0 +1,287 @@
+<div class="propiedades-container">
+  
+  <!-- Botón para mostrar/ocultar formulario -->
+  <div class="header-section">
+    <h2> Gestión de Propiedades</h2>
+    <button class="btn btn-primary" (click)="toggleFormulario()">
+      {{ mostrarFormulario ? ' Cancelar' : ' Publicar Nueva Propiedad' }}
+    </button>
+  </div>
+
+  <!-- Formulario de Nueva Propiedad -->
+  <div class="property-form-card" *ngIf="mostrarFormulario">
+    <h3>Nueva Propiedad</h3>
+    <form (ngSubmit)="onSubmit()">
+      
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="titulo">Título de la Propiedad *</label>
+          <input 
+            type="text" 
+            id="titulo" 
+            [(ngModel)]="nuevaPropiedad.titulo" 
+            name="titulo"
+            placeholder="Ej: Habitación amplia en zona céntrica"
+            required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="descripcion">Descripción *</label>
+          <textarea 
+            id="descripcion" 
+            [(ngModel)]="nuevaPropiedad.descripcion" 
+            name="descripcion"
+            rows="4"
+            placeholder="Describe tu propiedad, características, ventajas, etc."
+            required></textarea>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tipo">Tipo de Propiedad *</label>
+          <select id="tipo" [(ngModel)]="nuevaPropiedad.tipo" name="tipo" required>
+            <option value="cuarto">Cuarto</option>
+            <option value="departamento">Departamento</option>
+            <option value="casa">Casa</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="precio_mensual">Precio Mensual ($) *</label>
+          <input 
+            type="number" 
+            id="precio_mensual" 
+            [(ngModel)]="nuevaPropiedad.precio_mensual" 
+            name="precio_mensual"
+            placeholder="5000"
+            min="0"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="habitaciones_disponibles">Habitaciones Disponibles *</label>
+          <input 
+            type="number" 
+            id="habitaciones_disponibles" 
+            [(ngModel)]="nuevaPropiedad.habitaciones_disponibles" 
+            name="habitaciones_disponibles"
+            min="1"
+            required>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="ciudad">Ciudad *</label>
+          <input 
+            type="text" 
+            id="ciudad" 
+            [(ngModel)]="nuevaPropiedad.ciudad" 
+            name="ciudad"
+            placeholder="Ej: Oaxaca de Juarez"
+            (blur)="centrarMapaEnCiudad()"
+            required>
+        </div>
+
+        <div class="form-group">
+          <label for="direccion">Dirección *</label>
+          <input 
+            type="text" 
+            id="direccion" 
+            [(ngModel)]="nuevaPropiedad.direccion" 
+            name="direccion"
+            placeholder="Calle, número, colonia"
+            required>
+        </div>
+      </div>
+
+      <!-- Mapa -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Ubicación en el Mapa *</label>
+          <div class="map-instructions">
+            <p>📍 Arrastra el marcador rojo para seleccionar la ubicación exacta</p>
+            <p *ngIf="nuevaPropiedad.latitud && nuevaPropiedad.longitud" class="coordinates">
+              Coordenadas: {{ nuevaPropiedad.latitud }}, {{ nuevaPropiedad.longitud }}
+            </p>
+          </div>
+          <div id="mapa-propiedad" class="map-container"></div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="servicios">Servicios Incluidos</label>
+          <input 
+            type="text" 
+            id="servicios" 
+            [(ngModel)]="nuevaPropiedad.servicios" 
+            name="servicios"
+            placeholder="Agua, luz, internet, etc. (separados por comas)">
+        </div>
+
+        <div class="form-group">
+          <label for="fecha_disponibilidad">Fecha de Disponibilidad</label>
+          <input 
+            type="date" 
+            id="fecha_disponibilidad" 
+            [(ngModel)]="nuevaPropiedad.fecha_disponibilidad" 
+            name="fecha_disponibilidad">
+        </div>
+      </div>
+
+      <!-- Subir fotos -->
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label for="fotos">Fotos de la Propiedad</label>
+          <div class="upload-section">
+            <input 
+              type="file" 
+              id="fotos" 
+              accept="image/*" 
+              multiple
+              (change)="onFotosSeleccionadas($event)"
+              class="file-input"
+              #fileInput>
+            <button type="button" class="btn-upload" (click)="fileInput.click()">
+               Seleccionar Fotos
+            </button>
+            <span class="upload-hint">Máximo 5MB por foto. Formatos: JPG, PNG, WEBP</span>
+          </div>
+
+          <!-- Preview de fotos -->
+          <div class="photos-preview" *ngIf="fotosPreview.length > 0">
+            <h4>Fotos seleccionadas ({{ fotosPreview.length }})</h4>
+            <div class="preview-grid">
+              <div 
+                *ngFor="let foto of fotosPreview; let i = index" 
+                class="preview-item"
+                [class.principal]="foto.esPrincipal">
+                <img [src]="foto.url" [alt]="'Preview ' + (i + 1)">
+                <div class="preview-overlay">
+                  <button 
+                    type="button" 
+                    class="btn-principal" 
+                    (click)="marcarComoPrincipal(i)"
+                    [class.active]="foto.esPrincipal"
+                    title="Marcar como foto principal">
+                    <span *ngIf="foto.esPrincipal"> Principal</span>
+                    <span *ngIf="!foto.esPrincipal">☆ Hacer principal</span>
+                  </button>
+                  <button 
+                    type="button" 
+                    class="btn-delete-photo" 
+                    (click)="eliminarFoto(i)"
+                    title="Eliminar foto">
+                    Eliminar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row checkbox-group">
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="amueblado" 
+            [(ngModel)]="nuevaPropiedad.amueblado" 
+            name="amueblado">
+          <label for="amueblado">Amueblado</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="mascotas_permitidas" 
+            [(ngModel)]="nuevaPropiedad.mascotas_permitidas" 
+            name="mascotas_permitidas">
+          <label for="mascotas_permitidas">Mascotas Permitidas</label>
+        </div>
+
+        <div class="checkbox-item">
+          <input 
+            type="checkbox" 
+            id="fumadores_permitidos" 
+            [(ngModel)]="nuevaPropiedad.fumadores_permitidos" 
+            name="fumadores_permitidos">
+          <label for="fumadores_permitidos">Fumadores Permitidos</label>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="toggleFormulario()">
+          Cancelar
+        </button>
+        <button type="submit" class="btn btn-primary">
+          Publicar Propiedad
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Lista de Propiedades -->
+  <div class="properties-list" *ngIf="!mostrarFormulario">
+    <div class="list-header">
+      <h3>Mis Propiedades</h3>
+      <span class="count-badge">{{ propiedades.length }}</span>
+    </div>
+
+    <div *ngIf="propiedades.length === 0" class="no-properties">
+      <p>No tienes propiedades publicadas</p>
+    </div>
+
+    <div *ngIf="propiedades.length > 0" class="properties-grid">
+      <div *ngFor="let propiedad of propiedades" class="property-card">
+        <div class="property-image" *ngIf="propiedad.fotos && propiedad.fotos.length > 0">
+          <img [src]="propiedad.fotos[0].imagen" [alt]="propiedad.titulo">
+        </div>
+        <div class="property-image no-image" *ngIf="!propiedad.fotos || propiedad.fotos.length === 0">
+          <span>Sin imagen</span>
+        </div>
+        
+        <div class="property-info">
+          <h4>{{ propiedad.titulo }}</h4>
+          <p class="property-type">{{ propiedad.tipo | titlecase }}</p>
+          <p class="property-location">📍 {{ propiedad.ciudad }}</p>
+          <p class="property-price">${{ propiedad.precio_mensual }}/mes</p>
+          
+          <div class="property-features">
+            <span *ngIf="propiedad.amueblado" class="feature-tag">Amueblado</span>
+            <span *ngIf="propiedad.mascotas_permitidas" class="feature-tag">Mascotas</span>
+            <span class="feature-tag">{{ propiedad.habitaciones_disponibles }} hab</span>
+          </div>
+
+          <div class="property-status">
+            <span class="status-badge" [class.available]="propiedad.disponible" [class.paused]="!propiedad.disponible">
+              {{ propiedad.disponible ? 'Publicada' : 'Pausada' }}
+            </span>
+          </div>
+
+          <div class="property-actions">
+            <button 
+              class="btn-action btn-toggle" 
+              [class.btn-pause]="propiedad.disponible"
+              [class.btn-activate]="!propiedad.disponible"
+              (click)="onToggleDisponibilidad(propiedad)"
+              [title]="propiedad.disponible ? 'Pausar publicación' : 'Activar publicación'">
+              <i [class]="propiedad.disponible ? 'fas fa-pause' : 'fas fa-play'"></i>
+              {{ propiedad.disponible ? 'Pausar' : 'Activar' }}
+            </button>
+            <button class="btn-action btn-view" (click)="onGestionarPropiedad(propiedad.id)" title="Administrar propiedad">
+              <i class="fas fa-cog"></i> Administrar
+            </button>
+            <button class="btn-action btn-delete" (click)="onEliminar(propiedad.id)" title="Eliminar propiedad">
+              <i class="fas fa-trash"></i> Eliminar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

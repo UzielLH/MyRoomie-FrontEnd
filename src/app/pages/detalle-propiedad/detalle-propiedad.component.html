@@ -1,0 +1,178 @@
+<div class="detalle-container">
+  <div class="detalle-inner">
+    <!-- Loading State -->
+    <div *ngIf="cargando" class="loading-container">
+      <div class="spinner"></div>
+      <p>Cargando detalles de la propiedad...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="errorMessage && !cargando" class="error-container">
+      <div class="error-message">
+        <h3>Error</h3>
+        <p>{{ errorMessage }}</p>
+        <button (click)="volver()" class="btn-volver">Volver a Lugares</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div *ngIf="propiedad && !cargando" class="propiedad-detalle">
+      <div class="header-detalle">
+        <button (click)="volver()" class="btn-volver">
+          <i class="fas fa-arrow-left"></i> Volver a Lugares
+        </button>
+        <h1>{{ propiedad.titulo }}</h1>
+      </div>
+
+      <div class="card-detalle">
+        <!-- Photo Gallery -->
+        <div class="gallery-section">
+          <!-- Foto principal -->
+          <div class="main-photo-container">
+            <img 
+              [src]="fotoActual" 
+              alt="Foto de la propiedad" 
+              class="main-photo"
+              (click)="abrirModalGaleria()">
+            
+            <!-- Navegación de fotos -->
+            <div class="photo-navigation" *ngIf="totalFotos > 1">
+              <button class="nav-btn nav-prev" (click)="fotoAnterior()" title="Foto anterior">
+                <i class="fas fa-chevron-left"></i>
+              </button>
+              <button class="nav-btn nav-next" (click)="fotoSiguiente()" title="Foto siguiente">
+                <i class="fas fa-chevron-right"></i>
+              </button>
+            </div>
+
+            <!-- Contador de fotos -->
+            <div class="photo-counter" *ngIf="totalFotos > 1">
+              {{ fotoActualIndex + 1 }} / {{ totalFotos }}
+            </div>
+
+            <!-- Indicador de expandir -->
+            <div class="expand-indicator" *ngIf="totalFotos > 0" title="Ver todas las fotos">
+              <i class="fas fa-expand"></i>
+            </div>
+          </div>
+
+          <!-- Miniaturas -->
+          <div class="thumbnails-container" *ngIf="propiedad.fotos && propiedad.fotos.length > 1">
+            <div 
+              *ngFor="let foto of propiedad.fotos; let i = index" 
+              class="thumbnail"
+              [class.active]="i === fotoActualIndex"
+              (click)="seleccionarFoto(i)">
+              <img [src]="foto.imagen" [alt]="'Foto ' + (i + 1)">
+            </div>
+          </div>
+
+          <!-- Sin fotos -->
+          <div class="no-photos" *ngIf="!propiedad.fotos || propiedad.fotos.length === 0">
+            <i class="fas fa-image"></i>
+            <p>No hay fotos disponibles</p>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <!-- Left Column -->
+          <div class="info-col-left">
+            <div class="info-section">
+              <h3><i class="fas fa-map-marker-alt"></i> Ubicación</h3>
+              <p>{{ propiedad.direccion }}, {{ propiedad.ciudad }}</p>
+            </div>
+
+            <div class="info-section">
+              <h3><i class="fas fa-info-circle"></i> Descripción</h3>
+              <p>{{ propiedad.descripcion }}</p>
+            </div>
+
+            <div class="info-section">
+              <h3><i class="fas fa-concierge-bell"></i> Servicios</h3>
+              <div class="tags-section">
+                <span *ngFor="let servicio of propiedad.servicios?.split(',')" class="tag servicio">
+                  {{ servicio.trim() }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column -->
+          <div class="info-col-right">
+            <div class="summary-card">
+              <div class="price-section">
+                <span class="price">${{ propiedad.precio_mensual | number:'1.2-2' }}</span>
+                <span class="period">/ mes</span>
+              </div>
+              <div class="details-list">
+                <span><i class="fas fa-home"></i> {{ propiedad.tipo }}</span>
+                <span><i class="fas fa-bed"></i> {{ propiedad.habitaciones_disponibles }} habitaciones</span>
+                <span *ngIf="propiedad.amueblado"><i class="fas fa-couch"></i> Amueblado</span>
+                <span *ngIf="propiedad.mascotas_permitidas"><i class="fas fa-paw"></i> Mascotas permitidas</span>
+              </div>
+              <button (click)="solicitarRenta()" class="btn-solicitar">Solicitar Renta</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Solicitud de Renta -->
+<app-modal-solicitud-renta 
+  *ngIf="mostrarModal && propiedad && arrendadorCompleto"
+  [mostrar]="mostrarModal"
+  [arrendador]="arrendadorCompleto"
+  [propiedadId]="propiedad.id"
+  [precioSugerido]="propiedad.precio_mensual ? +propiedad.precio_mensual : 0"
+  (cerrar)="cerrarModal()"
+  (solicitudEnviada)="onSolicitudEnviada()"
+></app-modal-solicitud-renta>
+
+<!-- Modal de Galería de Fotos -->
+<div class="modal-galeria" *ngIf="mostrarModalGaleria && propiedad && propiedad.fotos" (click)="cerrarModalGaleria()">
+  <div class="modal-galeria-content" (click)="$event.stopPropagation()">
+    <button class="btn-cerrar-modal" (click)="cerrarModalGaleria()">
+      <i class="fas fa-times"></i>
+    </button>
+    
+    <div class="galeria-navigation">
+      <button 
+        class="galeria-nav-btn galeria-prev" 
+        (click)="fotoAnterior()" 
+        [disabled]="totalFotos <= 1">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+      
+      <div class="galeria-foto-container">
+        <img 
+          [src]="fotoActual" 
+          alt="Foto de la propiedad" 
+          class="galeria-foto">
+        
+        <div class="galeria-counter">
+          {{ fotoActualIndex + 1 }} / {{ totalFotos }}
+        </div>
+      </div>
+      
+      <button 
+        class="galeria-nav-btn galeria-next" 
+        (click)="fotoSiguiente()" 
+        [disabled]="totalFotos <= 1">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+    </div>
+    
+    <!-- Miniaturas en el modal -->
+    <div class="galeria-thumbnails" *ngIf="propiedad.fotos.length > 1">
+      <div 
+        *ngFor="let foto of propiedad.fotos; let i = index" 
+        class="galeria-thumbnail"
+        [class.active]="i === fotoActualIndex"
+        (click)="seleccionarFoto(i)">
+        <img [src]="foto.imagen" [alt]="'Foto ' + (i + 1)">
+      </div>
+    </div>
+  </div>
+</div>

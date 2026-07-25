@@ -1,0 +1,143 @@
+<div class="modal-overlay" *ngIf="visible" (click)="cerrar()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Escribir Review</h3>
+      <button class="btn-close" (click)="cerrar()">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <!-- Información del usuario a calificar -->
+    <div class="usuario-info" *ngIf="usuarioACalificar">
+      <div class="usuario-avatar">
+        <div class="avatar-placeholder">
+          {{ usuarioACalificar.nombre?.charAt(0) || 'U' }}
+        </div>
+      </div>
+      <div class="usuario-details">
+        <h4>{{ usuarioACalificar.nombre || 'Usuario' }}</h4>
+        <p *ngIf="relacionInfo && relacionInfo.propiedad_info && relacionInfo.propiedad_info.titulo">
+          <i class="fas fa-home"></i>
+          {{ relacionInfo.propiedad_info.titulo }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="reviewForm" (ngSubmit)="enviarReview()">
+      <!-- Calificación General (Requerida) -->
+      <div class="form-group">
+        <label class="required">Calificación General:</label>
+        <div class="rating-input">
+          <app-rating-stars 
+            [rating]="reviewForm.get('puntuacionGeneral')?.value || 0"
+            [readonly]="false"
+            size="large"
+            (ratingChange)="updateRating('puntuacionGeneral', $event)">
+          </app-rating-stars>
+          <span class="rating-text">
+            {{ reviewForm.get('puntuacionGeneral')?.value || 0 }}/5
+          </span>
+        </div>
+        <div class="field-error" *ngIf="getFieldError('puntuacionGeneral')">
+          {{ getFieldError('puntuacionGeneral') }}
+        </div>
+      </div>
+
+      <!-- Calificaciones Opcionales -->
+      <div class="optional-ratings">
+        <h4>Calificaciones Específicas (Opcional)</h4>
+        
+        <div class="form-group">
+          <label>Limpieza:</label>
+          <div class="rating-input">
+            <app-rating-stars 
+              [rating]="reviewForm.get('puntuacionLimpieza')?.value || 0"
+              [readonly]="false"
+              size="medium"
+              (ratingChange)="updateRating('puntuacionLimpieza', $event)">
+            </app-rating-stars>
+            <span class="rating-text">
+              {{ reviewForm.get('puntuacionLimpieza')?.value || 0 }}/5
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Comunicación:</label>
+          <div class="rating-input">
+            <app-rating-stars 
+              [rating]="reviewForm.get('puntuacionComunicacion')?.value || 0"
+              [readonly]="false"
+              size="medium"
+              (ratingChange)="updateRating('puntuacionComunicacion', $event)">
+            </app-rating-stars>
+            <span class="rating-text">
+              {{ reviewForm.get('puntuacionComunicacion')?.value || 0 }}/5
+            </span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Respeto:</label>
+          <div class="rating-input">
+            <app-rating-stars 
+              [rating]="reviewForm.get('puntuacionRespeto')?.value || 0"
+              [readonly]="false"
+              size="medium"
+              (ratingChange)="updateRating('puntuacionRespeto', $event)">
+            </app-rating-stars>
+            <span class="rating-text">
+              {{ reviewForm.get('puntuacionRespeto')?.value || 0 }}/5
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comentario -->
+      <div class="form-group">
+        <label>Comentario (Opcional):</label>
+        <textarea 
+          formControlName="comentario"
+          placeholder="Comparte tu experiencia con este usuario..."
+          rows="4"
+          [class.invalid]="isFieldInvalid('comentario')">
+        </textarea>
+        <div class="textarea-footer">
+          <span class="char-count">{{ getCharacterCount() }}/500</span>
+        </div>
+        <div class="field-error" *ngIf="getFieldError('comentario')">
+          {{ getFieldError('comentario') }}
+        </div>
+      </div>
+
+      <!-- Error general -->
+      <div class="error-message" *ngIf="error">
+        <i class="fas fa-exclamation-triangle"></i>
+        {{ error }}
+      </div>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button type="button" 
+                class="btn-secondary" 
+                (click)="cerrar()"
+                [disabled]="enviando">
+          Cancelar
+        </button>
+        <button type="submit" 
+                class="btn-primary" 
+                [disabled]="reviewForm.invalid || enviando">
+          <span *ngIf="enviando">
+            <i class="fas fa-spinner fa-spin"></i>
+            Enviando...
+          </span>
+          <span *ngIf="!enviando">
+            <i class="fas fa-star"></i>
+            {{ modoEdicion ? 'Actualizar Review' : 'Enviar Review' }}
+          </span>
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

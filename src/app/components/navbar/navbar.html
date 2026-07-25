@@ -1,0 +1,82 @@
+<!-- Versión Desktop -->
+<nav class="sidebar desktop-nav" [class.collapsed]="collapsed"
+     (mouseenter)="onEnter()" (mouseleave)="onLeave()">
+  <div class="brand">
+    <div class="logo">
+      <!-- Logo contraído - solo imagen -->
+      @if(collapsed){
+        <img src="assets/logo.png" alt="MyRoomie" class="logo-img">
+      }
+      <!-- Logo expandido - imagen + texto -->
+      @if(!collapsed){
+        <div class="logo-expanded">
+          <img src="assets/logo.png" alt="MyRoomie" class="logo-img-small">
+          <span class="logo-text">MyRoomie</span>
+        </div>
+      }
+    </div>
+    <!-- Botón dinámico de sesión -->
+    <button class="login-btn" 
+            [routerLink]="isLoggedIn ? null : '/login'"
+            (click)="isLoggedIn ? onLogout() : onLogin()" 
+            [attr.title]="collapsed ? (isLoggedIn ? 'Cerrar Sesión' : 'Iniciar Sesión') : null">
+      <span class="icon" aria-hidden="true">
+        <i [class]="isLoggedIn ? 'fas fa-right-from-bracket' : 'fas fa-sign-in-alt'"></i>
+      </span>
+      <span class="label">{{ isLoggedIn ? 'Cerrar Sesión' : 'Iniciar Sesión' }}</span>
+    </button>
+  </div>
+  
+  <ul class="menu">
+    @for(item of items; track $index){
+    <li
+        (click)="select(item.key)"
+        [class.active]="item.key === activeItem"
+        [attr.title]="collapsed ? item.label : null"
+        [routerLink]="item.router" routerLinkActive="active">
+      <span class="icon" aria-hidden="true">
+        <i [class]="item.iconClass"></i>
+      </span>
+      <span class="label">{{ item.label }}</span>
+    </li>
+    }
+  </ul>
+</nav>
+
+<!-- Versión Mobile -->
+<nav class="mobile-nav">
+  <div class="mobile-header">
+    <div class="mobile-logo">
+      <img src="assets/logo.png" alt="MyRoomie" class="mobile-logo-img">
+      <span>MyRoomie</span>
+    </div>
+    <button class="hamburger-btn" (click)="toggleMobileMenu()" [class.active]="mobileMenuOpen">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+  
+  <div class="mobile-menu" [class.open]="mobileMenuOpen">
+    <div class="mobile-menu-content">
+      <!-- Botón dinámico de sesión móvil -->
+      <button class="mobile-login-btn" 
+              [routerLink]="isLoggedIn ? null : '/login'"
+              (click)="isLoggedIn ? onLogout() : onLogin()">
+        <i [class]="isLoggedIn ? 'fas fa-right-from-bracket' : 'fas fa-sign-in-alt'"></i>
+        {{ isLoggedIn ? 'Cerrar Sesión' : 'Iniciar Sesión' }}
+      </button>
+      
+      <ul class="mobile-menu-list">
+        @for(item of items; track $index){
+        <li (click)="select(item.key)"
+            [class.active]="item.key === activeItem"
+            [routerLink]="item.router" routerLinkActive="active">
+          <i [class]="item.iconClass"></i>
+          <span>{{ item.label }}</span>
+        </li>
+        }
+      </ul>
+    </div>
+  </div>
+</nav>
